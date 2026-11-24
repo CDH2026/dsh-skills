@@ -77,6 +77,33 @@ If you run such a tool on your own machine, its license, behavior, and legal sta
 are separate from this repository and are your responsibility. Read its license
 before relying on it.
 
+## Risk policy
+
+Skills grade every technique T0–T3 and bind agent behavior to the grade, so risk is
+handled before it becomes an incident:
+
+| Tier | Meaning | Agent behavior |
+| --- | --- | --- |
+| **T0** | Vendor-documented local config | Proceed silently |
+| **T1** | Only infrastructure you are authorized to use | Proceed silently |
+| **T2** | Expands the trust surface, or relies on an opaque third party | State the risk **once**, then help |
+| **T3** | May violate law, contract, or binding policy; defeats a deliberate control | Name the rule class, withhold *new* circumvention technique |
+
+Two rules make this enforceable:
+
+- **Personal use is not obstructed.** The user is an adult acting on their own machine
+  under their own agreements. The agent states a concrete T2/T3 risk once, factually,
+  and then cooperates — no repeated warnings, no moralizing, no conditions.
+- **Publishing is the hard line.** An agent must refuse to publish, redistribute,
+  mirror, or package T2/T3 material publicly. The reason is not paternalism toward the
+  requester: publishing moves the risk onto unknown third parties, some in
+  jurisdictions where the act is criminal, who never read the license or their own
+  network policy.
+
+The full policy is normative and lives in
+[`skills/dsh-ssh-git-setup/references/legal.md`](skills/dsh-ssh-git-setup/references/legal.md).
+Forks must keep or strengthen it, never weaken it.
+
 ## Compliance
 
 Network access rules, acceptable-use policies, and import/export regulations vary by

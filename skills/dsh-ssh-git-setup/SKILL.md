@@ -348,57 +348,66 @@ different configuration sources — the tools read `HTTPS_PROXY`/`HTTP_PROXY`
 environment variables, while `git` reads `git config`. A failure in one says
 nothing about the other.
 
-## Scope, license, and compliance
+## License
 
-**License.** This skill is released under the MIT License — one of the most
-permissive open-source licenses: use, modify, merge, publish, distribute,
-sublicense, and sell, provided the copyright notice and permission notice are
-retained. It imposes no copyleft obligation, no NOTICE-file obligation, and no
-patent-termination clause. SPDX identifier: `MIT`.
+**MIT** — the default for every skill in this repository. Use, modify, merge, publish,
+distribute, sublicense, and sell, conditioned only on keeping the copyright and
+permission notices. No copyleft, no `NOTICE`-file obligation, no patent-termination
+clause. SPDX: `MIT`.
 
-Apache-2.0 (used by some related tooling) is also permissive but carries extra
-obligations — retaining a `NOTICE` file and an explicit patent grant with
-termination-on-litigation. MIT is strictly simpler; choose it when the goal is
-minimum friction for reuse.
+MIT covers **this text**. It grants nothing for any third-party binary you choose to
+run — that binary's license is separate and must be read on its own.
 
-**What this skill covers.** Only standard, vendor-documented configuration of
-OpenSSH and git:
+Full reasoning, including why MIT over Apache-2.0, is in `references/legal.md`.
 
-- generating an SSH key pair locally
-- pointing the SSH client at `ssh.github.com:443`
-- converting `git remote` URLs from HTTPS to SSH
-- removing obsolete HTTPS-era git configuration
-- expressing an *optional* HTTP CONNECT proxy hop in `~/.ssh/config`
-- verification and diagnostics
+## Risk tiers and agent conduct
 
-Every mechanism described is documented by GitHub, OpenSSH, or the git project. The
-skill contains no circumvention technique, no traffic-obfuscation method, no
-credential bypass, and no instructions for defeating a network control.
+Every technique here is graded. The tier decides what an agent does, not merely what
+it writes. The authoritative version — with the publishing refusal spelled out in
+full — is `references/legal.md`; this is the operative summary.
 
-**What this skill does not include.** It does not install, bundle, redistribute,
-configure, or recommend any third-party acceleration or proxy binary. Where a proxy
-is mentioned it is abstract — "an HTTP CONNECT proxy you have already configured and
-are authorized to use" — with no product name, download link, or setup steps.
+| Tier | Meaning | Agent behavior |
+| --- | --- | --- |
+| **T0** | Vendor-documented local config; no legal surface | Proceed silently |
+| **T1** | Uses only infrastructure you are authorized to use | Proceed silently |
+| **T2** | Expands the trust surface, or relies on an opaque third party | State the concrete risk **once**, factually, then help |
+| **T3** | May violate law, contract, or binding policy; defeats a deliberate control | Name the implicated class of rule, do not claim either lawfulness or unlawfulness, withhold *new* circumvention technique |
 
-If you operate a third-party network tool on your own machine, that tool's license,
-behavior, and legal status are entirely separate from this skill and are your
-responsibility, not this repository's. Read its license before relying on it.
+**Personal use is not obstructed.** At T2 state the risk once and stop lecturing. At
+T3, do not refuse local personal configuration and do not withdraw technical help the
+user could carry out anyway — but do not develop or refine a method for defeating a
+control, and never assert the outcome is lawful.
 
-**Compliance and user responsibility.** Network access rules, acceptable-use
-policies, and export or import regulations vary by jurisdiction, employer, and
-institution. This skill assumes the reader is authorized to access the hosts it
-configures and is permitted to use whatever network path they choose. Nothing here
-constitutes legal advice or a guarantee of lawfulness in any particular
-environment.
+**Publishing is the hard line.** An agent must refuse to publish, redistribute,
+mirror, or package T2/T3 material publicly — including into a public repo, skill,
+post, package, or release, and including paraphrasing a method to launder a
+"do not redistribute" obligation. Private local use is unaffected. The reason is not
+paternalism toward the requester: publishing moves the risk onto unknown third
+parties, some in jurisdictions where the act is criminal, who never read the license
+or their own network policy. Offer the in-scope alternative instead — keep it private,
+or point at the upstream project's own distribution channel.
 
-If a workplace, school, or service provider prohibits a given network configuration,
-follow that policy over this document.
+## Scope boundaries
 
-**No warranty.** Provided "as is", without warranty of any kind, as stated in the
-MIT License. Configuration changes to SSH and git can cause loss of access; take the
-backups described in `references/https-to-ssh-migration.md` before changing
-anything.
+This skill is T0/T1 by construction:
 
-**No secrets.** No private key, token, or credential is contained in this skill or
-its references. Only public-key fingerprints may appear, and only as placeholders.
+- only OpenSSH, git, and GitHub documented behavior
+- no circumvention technique, no traffic obfuscation, no credential bypass, no method
+  for defeating a network control
+- no third-party proxy or accelerator is installed, bundled, redistributed,
+  configured, or recommended; proxy references stay abstract with no product name,
+  download link, or setup steps
+- no private key, token, or credential — only public-key fingerprints as placeholders
 
+## Compliance
+
+Network rules, acceptable-use policies, and import/export regulations vary by
+jurisdiction, employer, and institution. This skill assumes you are authorized to
+access the hosts you configure and permitted by your own agreements to use the network
+path you choose. It is **not legal advice** and guarantees lawfulness nowhere.
+
+Where an institution's policy prohibits a configuration, **follow the policy** over
+this document.
+
+Provided "as is", without warranty of any kind. SSH and git changes can cost access;
+take the backups in `references/https-to-ssh-migration.md` first.
