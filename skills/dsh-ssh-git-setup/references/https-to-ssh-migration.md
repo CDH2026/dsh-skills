@@ -117,9 +117,12 @@ git -C <repo> remote set-url origin git@github.com:<owner>/<repo>.git
 git -C <repo> remote get-url origin
 ```
 
-Watch for mirrors. A URL such as
-`https://githubproxy.cc/https://github.com/o/r.git` must become the canonical
-`git@github.com:o/r.git` — the mirror prefix is dropped, not preserved.
+Watch for mirror-prefixed remotes. A URL of the shape
+`https://<mirror-host>/https://github.com/o/r.git` must become the canonical
+`git@github.com:o/r.git` — the prefix is dropped, not preserved. The prefix routes
+your traffic and repository paths through an operator you may not have chosen, so
+dropping it is a privacy improvement as well as a correctness one. No host named in
+this document is an endorsement.
 
 Optional, to prevent future HTTPS clones:
 

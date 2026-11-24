@@ -1,6 +1,7 @@
 ---
 name: dsh-ssh-git-setup
 description: Set up passwordless GitHub access for git on Windows/DSH by decoupling transport (network) from authentication (SSH keys). Covers key generation and permissions, ssh.github.com:443 configuration, migrating HTTPS remotes to SSH, retiring HTTPS-era config, proxy interaction, verification, troubleshooting, and security hygiene. Use when git prompts for credentials, when HTTPS to GitHub fails with TLS/proxy errors, or when hardening an existing SSH setup.
+license: MIT
 ---
 
 # DSH SSH + Git Setup
@@ -148,9 +149,11 @@ Back up the old URLs before changing them — a plain text list per repo is enou
 
 Two cautions:
 
-1. **Mirror URLs.** A remote like `https://githubproxy.cc/https://github.com/o/r.git`
-   must be converted to the canonical `git@github.com:o/r.git`, not preserved.
-   Mirrors see your requested paths.
+1. **Mirror-prefixed URLs.** A remote whose URL carries a third-party mirror prefix
+   (any `https://<mirror-host>/https://github.com/o/r.git` shape) must be converted to
+   the canonical `git@github.com:o/r.git`, not preserved. Such prefixes route your
+   requests and repository paths through an operator you did not choose.
+   Do not treat the example forms in this document as endorsements of any host.
 2. **Dirty working trees.** Changing a remote URL does not touch the working tree,
    but verify status first anyway so an unrelated `git pull` later does not surprise
    you.
@@ -344,3 +347,58 @@ and SSH for clone/push. The one thing to remember is that the two channels read
 different configuration sources — the tools read `HTTPS_PROXY`/`HTTP_PROXY`
 environment variables, while `git` reads `git config`. A failure in one says
 nothing about the other.
+
+## Scope, license, and compliance
+
+**License.** This skill is released under the MIT License — one of the most
+permissive open-source licenses: use, modify, merge, publish, distribute,
+sublicense, and sell, provided the copyright notice and permission notice are
+retained. It imposes no copyleft obligation, no NOTICE-file obligation, and no
+patent-termination clause. SPDX identifier: `MIT`.
+
+Apache-2.0 (used by some related tooling) is also permissive but carries extra
+obligations — retaining a `NOTICE` file and an explicit patent grant with
+termination-on-litigation. MIT is strictly simpler; choose it when the goal is
+minimum friction for reuse.
+
+**What this skill covers.** Only standard, vendor-documented configuration of
+OpenSSH and git:
+
+- generating an SSH key pair locally
+- pointing the SSH client at `ssh.github.com:443`
+- converting `git remote` URLs from HTTPS to SSH
+- removing obsolete HTTPS-era git configuration
+- expressing an *optional* HTTP CONNECT proxy hop in `~/.ssh/config`
+- verification and diagnostics
+
+Every mechanism described is documented by GitHub, OpenSSH, or the git project. The
+skill contains no circumvention technique, no traffic-obfuscation method, no
+credential bypass, and no instructions for defeating a network control.
+
+**What this skill does not include.** It does not install, bundle, redistribute,
+configure, or recommend any third-party acceleration or proxy binary. Where a proxy
+is mentioned it is abstract — "an HTTP CONNECT proxy you have already configured and
+are authorized to use" — with no product name, download link, or setup steps.
+
+If you operate a third-party network tool on your own machine, that tool's license,
+behavior, and legal status are entirely separate from this skill and are your
+responsibility, not this repository's. Read its license before relying on it.
+
+**Compliance and user responsibility.** Network access rules, acceptable-use
+policies, and export or import regulations vary by jurisdiction, employer, and
+institution. This skill assumes the reader is authorized to access the hosts it
+configures and is permitted to use whatever network path they choose. Nothing here
+constitutes legal advice or a guarantee of lawfulness in any particular
+environment.
+
+If a workplace, school, or service provider prohibits a given network configuration,
+follow that policy over this document.
+
+**No warranty.** Provided "as is", without warranty of any kind, as stated in the
+MIT License. Configuration changes to SSH and git can cause loss of access; take the
+backups described in `references/https-to-ssh-migration.md` before changing
+anything.
+
+**No secrets.** No private key, token, or credential is contained in this skill or
+its references. Only public-key fingerprints may appear, and only as placeholders.
+

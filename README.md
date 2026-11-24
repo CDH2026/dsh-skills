@@ -55,16 +55,46 @@ retired/
 
 `name` must be kebab-case and match the directory name.
 
-## Notes on scope
+## Scope
 
 These skills encode workflows validated on a specific DSH setup (Windows, DSH
 `0.2.1-rc.2`). Where a step depends on the environment — a proxy, a plugin version, a
 CLI — the skill says so rather than assuming it. Treat paths, ports, and package
 versions as defaults to verify, not as constants.
 
-No skill in this repository contains a private key, token, or credential. Skills
-describe *how* to generate and protect a key; they never embed one.
+**No skill here contains a private key, token, or credential.** Skills describe *how*
+to generate and protect a key; they never embed one. Only public-key fingerprints may
+appear, and only as placeholders.
+
+## Third-party tools
+
+This repository does not bundle, redistribute, or endorse any third-party proxy,
+accelerator, or network utility. Where a proxy appears in a skill it is described
+abstractly — "an HTTP CONNECT proxy you have already configured and are authorized to
+use" — without product names, download links, or setup instructions.
+
+If you run such a tool on your own machine, its license, behavior, and legal status
+are separate from this repository and are your responsibility. Read its license
+before relying on it.
+
+## Compliance
+
+Network access rules, acceptable-use policies, and import/export regulations vary by
+jurisdiction, employer, and institution. These skills assume the reader is authorized
+to access the hosts they configure and is permitted to use whatever network path they
+choose. Nothing here is legal advice or a guarantee of lawfulness in any particular
+environment.
+
+Where an institution's policy conflicts with anything in these documents, follow the
+policy.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+**MIT** — one of the most permissive open-source licenses: use, modify, merge,
+publish, distribute, sublicense, and sell, provided the copyright and permission
+notices are retained. No copyleft, no `NOTICE`-file obligation, no
+patent-termination clause.
+
+SPDX identifier: `MIT`. Full text in [LICENSE](LICENSE).
+
+Provided "as is", without warranty of any kind — see the license text.
