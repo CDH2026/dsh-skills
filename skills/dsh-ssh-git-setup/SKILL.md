@@ -33,11 +33,16 @@ to a reference file.
 | 1 | Key generation and file permissions | [Keys](#1-keys) |
 | 2 | SSH client configuration (443, host aliasing) | [SSH config](#2-ssh-config) |
 | 3 | Remote URL migration (HTTPS → SSH) | [Remotes](#3-remotes) |
+| 3b | Cloning repositories you do not own (read vs write) | [Cloning](#3b-cloning-someone-elses-repository) |
 | 4 | Retiring HTTPS-era config | [Cleanup](#4-cleanup) |
 | 5 | Proxy interaction and decoupling | [Proxy](#5-proxy) |
 | 6 | Verification (auth + real fetch) | [Verify](#6-verify) |
 | 7 | Troubleshooting by symptom | [Troubleshoot](#7-troubleshoot) |
 | 8 | Security hygiene and key lifecycle | [Security](#8-security) |
+
+Areas 1–3 assume you are configuring **your own** repositories. If you only need to
+read someone else's code, jump straight to [Cloning](#3b-cloning-someone-elses-repository) —
+it needs none of the earlier setup.
 
 Long-form detail lives in:
 
@@ -45,6 +50,8 @@ Long-form detail lives in:
 - `references/security.md` — permission model, ACL hardening, rotation, audit checklist
 - `references/config-examples.md` — annotated `~/.ssh/config` variants (with/without proxy)
 - `references/https-to-ssh-migration.md` — the migration checklist used on real machines
+- `references/cloning.md` — clone strategies, fork flow, private-repo diagnosis, HTTPS for read-only
+- `references/legal.md` — license, risk tiers, agent conduct, jurisdiction
 
 ## 1. Keys
 
@@ -163,6 +170,50 @@ To make the conversion permanent for future clones, rewrite HTTPS on the fly:
 ```bash
 git config --global url."git@github.com:".insteadOf "https://github.com/"
 ```
+
+Caveat before enabling this globally: `insteadOf` rewrites **every** matching URL,
+including one-off clones you intended to keep on HTTPS. It also silently rewrites
+URLs inside scripts and tooling, which can make a later failure hard to attribute.
+Prefer explicit `git@github.com:` URLs in your own commands and add the rewrite only
+once you are sure every tool on the machine should follow it.
+
+## 3b. Cloning someone else's repository
+
+Cloning is **read** access. It works for any public repository with no grant — your key
+proves who you are; it does not ask the target owner for permission.
+
+```bash
+git clone git@github.com:<owner>/<repo>.git
+git clone --depth 1 git@github.com:<owner>/<repo>.git    # shallow, faster
+```
+
+**Read is free; write is decided by GitHub:**
+
+| Action | Public repo you do not own | Depends on |
+| --- | --- | --- |
+| `clone` / `fetch` / `pull` | Works | Nothing — public read |
+| `push` | Denied server-side | Your write role on *that* repo |
+
+Do not confuse the two failure layers:
+
+| Output | Layer | Meaning |
+| --- | --- | --- |
+| `Permission denied (publickey)` | SSH / auth | Key not accepted |
+| `Permission to owner/repo denied to <you>` | GitHub / authorization | Key fine; you lack a write role |
+
+A push to a repository you do not own therefore fails correctly. **Do not re-check
+keys or `~/.ssh/config`** — the transport already succeeded, which is why the message
+can name you at all.
+
+To contribute where you lack push access, fork, clone your fork (`origin`), add the
+original as `upstream`, and open a pull request. For private repositories, `Repository
+not found` almost always means missing authorization rather than a wrong URL.
+
+Reading needs **no** setup from sections 1–3 — clone, read, delete. HTTPS is also a
+fine choice for public read-only clones, especially in CI or on throwaway machines.
+
+Full detail — clone strategies, the fork flow, private-repo diagnosis, and when to
+prefer HTTPS — is in `references/cloning.md`.
 
 ## 4. Cleanup
 
