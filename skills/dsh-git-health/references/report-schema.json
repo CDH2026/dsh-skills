@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CDH2026/dsh-skills/skills/dsh-git-health/references/report-schema.json",
+  "title": "DSH Git Health report",
+  "description": "report.json produced by Git-Repo-Health-Diagnostic.ps1 1.2.0 (schema 1.0)",
+  "type": "object",
+  "required": ["meta", "summary", "repositories"],
+  "additionalProperties": true,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schemaVersion", "scriptVersion", "runtime", "git", "roots", "dimensionsRun"],
+      "properties": {
+        "schemaVersion": { "type": "string" },
+        "scriptVersion": { "type": "string" },
+        "generatedAt": { "type": "string" },
+        "startedAt": { "type": "string" },
+        "elapsedSec": { "type": "number" },
+        "diagnoseSec": { "type": "number" },
+        "runtime": {
+          "type": "object",
+          "properties": {
+            "psVersion": { "type": "string" },
+            "isPwsh": { "type": "boolean" },
+            "longPaths": { "type": "boolean" },
+            "encoding": { "type": "string" },
+            "os": { "type": ["string", "null"] }
+          }
+        },
+        "git": {
+          "type": "object",
+          "properties": {
+            "version": { "type": ["string", "null"] },
+            "major": { "type": "integer" },
+            "minor": { "type": "integer" },
+            "noOptionalLocks": { "type": "boolean" }
+          }
+        },
+        "network": {
+          "type": "object",
+          "properties": { "remoteCheckEnabled": { "type": "boolean" } }
+        },
+        "roots": { "type": "array", "items": { "type": "string" } },
+        "excludedDirNames": { "type": "array", "items": { "type": "string" } },
+        "excludedPaths": { "type": "array", "items": { "type": "string" } },
+        "concurrency": { "type": "integer", "minimum": 1 },
+        "dimensionsRun": { "type": "string", "enum": ["L1", "L1+L2"] },
+        "discovery": {
+          "type": "object",
+          "properties": {
+            "truncated": { "type": "boolean" },
+            "scannedDirs": { "type": "integer" },
+            "maxScanDirs": { "type": "integer" }
+          }
+        },
+        "degradations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code", "detail"],
+            "properties": {
+              "code": { "type": "string" },
+              "detail": { "type": "string" }
+            }
+          }
+        },
+        "outDir": { "type": "string" },
+        "reportDir": { "type": "string" },
+        "cacheEnabled": { "type": "boolean" },
+        "skippedPaths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total", "diagnosed", "skipped", "failedCount", "riskCounts", "avgRiskScore"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "diagnosed": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "failedCount": { "type": "integer", "minimum": 0 },
+        "riskCounts": {
+          "type": "object",
+          "required": ["High", "Medium", "Low", "Unknown"],
+          "properties": {
+            "High": { "type": "integer", "minimum": 0 },
+            "Medium": { "type": "integer", "minimum": 0 },
+            "Low": { "type": "integer", "minimum": 0 },
+            "Unknown": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "avgRiskScore": { "type": "number", "minimum": 0, "maximum": 100 },
+        "fromCache": { "type": "integer", "minimum": 0 },
+        "l2Repos": { "type": "integer", "minimum": 0 },
+        "skippedReasons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": { "type": "string" },
+              "count": { "type": "integer" }
+            }
+          }
+        },
+        "dimensionCoverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "phase", "covered", "hits", "hitRatePct"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^D[0-9]{1,2}$" },
+              "name": { "type": "string" },
+              "phase": { "type": "string", "enum": ["L1", "L2", "L1+L2"] },
+              "covered": { "type": "integer" },
+              "hits": { "type": "integer" },
+              "hitRatePct": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "name", "riskLevel", "riskScore", "dimensionsRun", "status", "skipped", "fromCache", "issues", "warnings", "errors", "dimensions", "fields"],
+        "properties": {
+          "path": { "type": "string" },
+          "name": { "type": "string" },
+          "gitDir": { "type": ["string", "null"] },
+          "repoKind": { "type": ["string", "null"] },
+          "riskLevel": { "type": ["string", "null"], "enum": ["High", "Medium", "Low", null] },
+          "riskScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "dimensionsRun": { "type": "string", "enum": ["L1", "L1+L2", "L1(cache)"] },
+          "status": { "type": "string", "enum": ["ok", "partial", "skipped"] },
+          "skipped": { "type": "boolean" },
+          "skipReason": { "type": ["string", "null"] },
+          "fromCache": { "type": "boolean" },
+          "elapsedMs": { "type": "integer", "minimum": 0 },
+          "dimTotal": { "type": "integer", "minimum": 0 },
+          "dimFailCount": { "type": "integer", "minimum": 0 },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "severity", "dimension", "message"],
+              "properties": {
+                "code": { "type": "string" },
+                "severity": { "type": "string", "enum": ["high", "medium", "low", "info"] },
+                "dimension": { "type": "string", "pattern": "^D[0-9]{1,2}$" },
+                "message": { "type": "string" }
+              }
+            }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "dimensions": {
+            "type": "object",
+            "patternProperties": {
+              "^D[0-9]{1,2}$": {
+                "type": "object",
+                "required": ["id", "name", "phase", "ran", "fields", "issues"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "name": { "type": "string" },
+                  "phase": { "type": "string", "enum": ["L1", "L2", "L1+L2"] },
+                  "ran": {
+                    "type": "boolean",
+                    "description": "false 表示本次未运行，fields 仅为默认占位值，不得解释为“已检查且正常”"
+                  },
+                  "fields": { "type": "object" },
+                  "issues": { "type": "array" }
+                }
+              }
+            }
+          },
+          "fields": {
+            "type": "object",
+            "description": "91 个诊断字段；数组字段为真数组，计数为整数，布尔为布尔",
+            "required": [
+              "RepoPath", "RepoKind", "RiskLevel", "RiskScore", "DimensionsRun",
+              "FromCache", "ElapsedMs", "Skipped", "Errors", "Warnings",
+              "ActivityStatus", "DirtyStatus", "BranchCount", "DanglingBranchCount",
+              "SecretFindingCount", "IndexLockPresent"
+            ],
+            "properties": {
+              "RiskScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "FromCache": { "type": "boolean" },
+              "Skipped": { "type": "boolean" },
+              "ElapsedMs": { "type": "integer", "minimum": 0 },
+              "Errors": { "type": "array", "items": { "type": "string" } },
+              "Warnings": { "type": "array", "items": { "type": "string" } },
+              "BranchesNoUpstream": { "type": "array", "items": { "type": "string" } },
+              "DanglingBranches": { "type": "array", "items": { "type": "string" } },
+              "MergedButNotDeleted": { "type": "array", "items": { "type": "string" } },
+              "SecretFindings": { "type": "array", "items": { "type": "string" } },
+              "ConfigSecretFindings": { "type": "array", "items": { "type": "string" } },
+              "IndexLockPresent": { "type": ["boolean", "null"] },
+              "Detached": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

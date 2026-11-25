@@ -11,6 +11,7 @@ nothing until a task matches.
 | Skill | What it solves |
 | --- | --- |
 | [`dsh-ssh-git-setup`](skills/dsh-ssh-git-setup/SKILL.md) | Passwordless GitHub access for git by decoupling **transport** (network/proxy) from **authentication** (SSH keys). Eight areas: key generation and permissions, `ssh.github.com:443` configuration, HTTPS→SSH remote migration, retiring HTTPS-era config, proxy interaction, three-stage verification, symptom-first troubleshooting, and key lifecycle security. Detail lives in `references/`. |
+| [`dsh-git-health`](skills/dsh-git-health/SKILL.md) | Read-only health audit for every Git repository on a Windows machine: D1–D24 dimensions (activity, dirty tree/stash, dangling and merged branches, sync, integrity, large blobs, secret leaks, hooks, config conflicts, remote credentials, `index.lock`, …), L1/L2 tiering, incremental cache. Produces a machine-readable `report.json` (`meta` / `summary` / `repositories`) plus a same-source `summary.html`. Includes a field dictionary, exit-code and stdout contract, degradation matrix, and no-pollution/no-plaintext-secret guarantees. |
 
 ## Retired skills
 
