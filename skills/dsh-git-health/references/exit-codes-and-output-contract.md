@@ -2,7 +2,7 @@
 
 本文是脚本返回信息的**唯一权威说明**。文档写什么，脚本就是什么；两者不一致时以脚本为准并提单修正。
 
-版本对应：脚本 `1.2.0` / JSON `meta.schemaVersion = "1.0"`。
+版本对应：脚本 `1.2.1` / JSON `meta.schemaVersion = "1.0"`。
 
 ---
 
@@ -72,7 +72,7 @@
 | 字段 | 类型 | 含义 |
 |---|---|---|
 | `schemaVersion` | string | 报告 schema 版本（当前 `1.0`），用于漂移检测 |
-| `scriptVersion` | string | 脚本版本（当前 `1.2.0`），与 `SKILL.md` 单一来源 |
+| `scriptVersion` | string | 脚本版本（当前 `1.2.1`），与 `SKILL.md` 单一来源 |
 | `generatedAt` / `startedAt` | string | 生成时间 / 开始时间（`yyyy-MM-ddTHH:mm:ss`，本地时区） |
 | `elapsedSec` / `diagnoseSec` | number | 总耗时 / 纯诊断耗时（秒） |
 | `runtime` | object | `psVersion`、`isPwsh`、`longPaths`、`encoding`、`os` |

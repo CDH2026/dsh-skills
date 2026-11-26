@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     在 Windows 环境下全盘自动发现所有 Git 仓库（含嵌套仓库、Submodule、Linked Worktree、
-    Bare 仓库），并执行多维度的健康度、安全性与规范性审查，最终输出结构化 CSV / HTML 报告。
+    Bare 仓库），并执行多维度的健康度、安全性与规范性审查，最终输出结构化 JSON / HTML 报告。
 
     核心工程底线：
       * 全盘发现与嵌套支持：枚举本地物理/逻辑磁盘，排除网络挂载与光驱；递归兼容
@@ -19,7 +19,7 @@
     权威参考源码见同目录 `_reference_repos/`，设计说明见 `Git-Repo-Health-架构设计.md`。
 
     兼容 Windows PowerShell 5.1（DSH 自带）与 PowerShell 7.x：单内核 + 运行时能力探测，
-    差异（长路径、CSV 编码、无 --no-optional-locks 等）全部在运行时分流并在启动横幅显式打印，
+    差异（长路径、编码、无 --no-optional-locks 等）全部在运行时分流并在启动横幅显式打印，
     不再维护第二套并发实现（ForEach-Object -Parallel 运行于独立 runspace、不继承函数定义，
     已在 P0-0 中移除）。并发统一使用 Runspace 池。
 
@@ -121,7 +121,7 @@
     .\Git-Repo-Health-Diagnostic.ps1 -Format Json -NoProgress
 
 .NOTES
-    作者：基础设施架构组   版本：1.2.0
+    作者：基础设施架构组   版本：1.2.1
     参考源码：arzzen/git-quick-stats、fboender/multi-git-status、foriequal0/git-trim、
              github/git-sizer、newren/git-filter-repo、gitleaks/gitleaks、git-lfs/git-lfs
 #>
@@ -173,7 +173,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 # 0. 常量与全局配置
 # ============================================================================
 
-$Script:Version = '1.2.0'
+$Script:Version = '1.2.1'
 
 # Git 可执行文件：优先使用 PATH 中的 git，找不到则回退为字面量 'git'
 $Script:GitExe = 'git'
@@ -1120,7 +1120,7 @@ function ConvertFrom-GitHumanSize {
     return $num
 }
 
-# 建立“全字段、默认值 $null”的结果容器，保证 CSV 每行字段完全一致
+# 建立“全字段、默认值 $null”的结果容器，保证 JSON 每行字段完全一致
 function New-RepoResult {
     return [ordered]@{
         RepoPath = $null; RepoRoot = $null; GitDir = $null; RepoKind = $null
@@ -1191,7 +1191,7 @@ function Merge-Dimension {
     )
     # 跳过 $null：L2 未计算的字段不得把 L1 已算好的值清空（P0-6）。
     # 容器类型统一用 IDictionary（OrderedDictionary / Hashtable 均可），
-    # 绝不再声明 [hashtable] —— 那会触发值拷贝并让 CSV 列序漂移。
+    # 绝不再声明 [hashtable] —— 那会触发值拷贝并让列序漂移。
     foreach ($k in $Dim.Keys) {
         $v = $Dim[$k]
         if ($null -eq $v) { continue }
@@ -3710,7 +3710,7 @@ function Main {
     foreach ($c in $cachedResults) { $results.Add($c) }
     foreach ($f in @($freshResults)) { if ($null -ne $f) { $results.Add($f) } }
 
-    # 稳定排序：同一份仓库集合多次扫描得到可 diff 的 CSV
+    # 稳定排序：同一份仓库集合多次扫描得到可 diff 的 JSON
     $sorted = @($results | Sort-Object -Property @{ Expression = { [string]$_.RepoRoot } })
     $results = New-Object System.Collections.Generic.List[object]
     foreach ($x in $sorted) { $results.Add($x) }
@@ -3834,7 +3834,10 @@ function Main {
 
     # ---- 9. 更新增量缓存 ----
     if ($null -ne $cacheStore -and -not [string]::IsNullOrEmpty($cachePath)) {
+        # 合并而不是覆盖：本次没扫到的仓库保留旧条目，否则“扫 A 盘 → 扫 B 盘”
+        # 会把 A 盘的缓存整份清掉（实测会让下一次 A 盘扫描退化为全量冷扫）。
         $newEntries = @{}
+        foreach ($k in $cacheStore.Keys) { $newEntries[$k] = $cacheStore[$k] }
         foreach ($res in $results) {
             if ($res['Skipped'] -eq $true) { continue }
             if ([string]$res['DimensionsRun'] -ne 'L1') { continue }

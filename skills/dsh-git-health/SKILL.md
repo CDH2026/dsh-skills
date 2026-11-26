@@ -3,7 +3,7 @@ name: dsh-git-health
 description: 只读诊断 Windows 本机全部 Git 仓库的健康度（活跃度、脏工作区、悬置/已合并分支、同步、完整性、大文件、密钥泄露、Hooks、配置冲突、远程凭据、index.lock 等 D1–D24），产出机器可读 JSON（Agent 用）与人类可读 HTML。Use when the user asks for 仓库体检 / Git 健康检查 / 全盘扫描 Git / 僵尸仓库 / 悬置分支 / 待清理仓库 / git health / repo health / repo audit / 找出有风险的 Git 仓库。
 license: MIT
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # DSH Git Health
@@ -109,7 +109,7 @@ pwsh -NoProfile -File "$S\scripts\git-health.ps1" -ScanPath D:\Work -NoL2OnHighR
 
 | 环境 | 影响 | 报告中的体现 |
 |---|---|---|
-| PS 5.1 | 不支持 >260 深路径；启动更慢；CSV 不再涉及 | `meta.runtime.isPwsh=false`、`meta.degradations` 含 `PS51_NO_LONGPATH` / `PS51_HOST` |
+| PS 5.1 | 不支持 >260 深路径；启动更慢；JSON 编码仍为 UTF-8 无 BOM | `meta.runtime.isPwsh=false`、`meta.degradations` 含 `PS51_NO_LONGPATH` / `PS51_HOST` |
 | Git < 2.15 | 不能注入 `--no-optional-locks`，只靠 `GIT_OPTIONAL_LOCKS=0` | `meta.git.noOptionalLocks=false`、`meta.degradations` 含 `GIT_BELOW_2_15` |
 | 未开 `-CheckRemoteHead` | D19 不联网，默认分支漂移无法判定 | `DefaultBranchDrift="NotChecked"`、`meta.network.remoteCheckEnabled=false` |
 | 目录数超 `-MaxScanDirs` | 发现阶段被截断，报告不完整 | `meta.discovery.truncated=true`、`meta.degradations` 含 `DISCOVERY_TRUNCATED` |
