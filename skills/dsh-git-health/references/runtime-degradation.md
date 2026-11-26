@@ -13,6 +13,19 @@
 | `REMOTE_CHECK_OFF` | 未传 `-CheckRemoteHead` | D19 不联网 | `DefaultBranchDrift="NotChecked"`、`meta.network.remoteCheckEnabled=false` |
 | `DISCOVERY_TRUNCATED` | 遍历目录数达 `-MaxScanDirs`（默认 300000） | 发现阶段被截断，可能存在未扫到的仓库 | `meta.discovery.truncated=true` |
 
+## 0. 日志与清理侧降级（2.0.0 新增）
+
+| 场景 | 影响 | 报告中如何体现 |
+|---|---|---|
+| 包内 `logs/` 不可写 | 日志降级到 `%TEMP%\GitHealth\logs\` | `meta.logDegraded=true`；控制台 WARN 一次；首行日志写明降级原因 |
+| 完全无法落盘（连 TEMP 都不可写） | 仅控制台输出，无日志文件 | 控制台 WARN 一次；`meta.logDir=null` |
+| 未装 git-lfs | `LfsFetch` 组件判定不适用，不报错 | `cleanup-plan.json` 中该组件无动作（不进 `batches`） |
+| `core.hooksPath` 指向仓库外 | `QuarantineHooks` **拒绝处理**（绝不越界） | 该组件对该仓库不适用 |
+| 磁盘只读 / 权限不足 | 清理动作失败 → 该仓库逆序补偿 → `state=compensated`；其他仓库继续 | `apply-result.json` 的 `error.code=EACCES` |
+| 熔断触发（连续 N 仓库环境类失败） | 停止调度 | `apply-result.json` 的 `circuitTripped=true`，退出码 3 |
+| `index.lock` 龄期不足 `-MinIndexLockAgeMin` | `IndexLockRemove` 拒绝执行 | 该动作 `state=skipped_locked`，锁文件保留 |
+
+
 ---
 
 ## 1. PowerShell 版本

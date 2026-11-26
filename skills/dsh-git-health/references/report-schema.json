@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/CDH2026/dsh-skills/skills/dsh-git-health/references/report-schema.json",
   "title": "DSH Git Health report",
-  "description": "report.json produced by Git-Repo-Health-Diagnostic.ps1 1.2.1 (schema 1.0)",
+  "description": "report.json produced by Git-Repo-Health-Diagnostic.ps1 2.0.0 (schema 1.0)",
   "type": "object",
   "required": ["meta", "summary", "repositories"],
   "additionalProperties": true,
@@ -53,6 +53,31 @@
             "maxScanDirs": { "type": "integer" }
           }
         },
+        "htmlReport": {
+          "type": "object",
+          "description": "人面报告（report.html）生成状态。best-effort：status!=ok 不影响退出码（除 -RequireHtml）。",
+          "required": ["status", "artefact"],
+          "properties": {
+            "status": { "type": "string", "enum": ["ok", "skipped", "failed"] },
+            "reason": {
+              "type": ["string", "null"],
+              "enum": [null, "no-interpreter", "store-stub", "script-missing", "render-error",
+                       "template-missing", "render-timeout", "user-disabled", "invalid-explicit"]
+            },
+            "reasonDetail": { "type": ["string", "null"] },
+            "interpreter": { "type": ["string", "null"] },
+            "interpreterVersion": { "type": ["string", "null"] },
+            "engine": { "type": ["string", "null"] },
+            "durationMs": { "type": ["integer", "null"] },
+            "templateFingerprint": { "type": ["string", "null"], "pattern": "^[0-9a-f]{12}$" },
+            "artefact": { "type": "string" }
+          }
+        },
+        "logDisabled": { "type": "boolean" },
+        "runtimeDir": { "type": ["string", "null"] },
+        "locationDegraded": { "type": "boolean" },
+        "exitCode": { "type": "integer" },
+        "exitCodeReason": { "type": "string" },
         "degradations": {
           "type": "array",
           "items": {

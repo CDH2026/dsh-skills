@@ -72,7 +72,8 @@ Windows 上最典型的“烂摊子”是凭据弹窗把扫描挂住。脚本显
 
 ## 6. 报告落点
 
-- 默认 `%TEMP%\GitHealthReport\<时间戳>\`（`report.json` + 可选 `summary.html`）；
+- 默认 `<skill>/runtime/reports/<时间戳>/`（`report.json` + `skipped.json` + `report.html` + `audit-*.log`；
+  包内 runtime 不可写时整体降级 `%LOCALAPPDATA%\GitHealthuntimeeports\`，`meta.locationDegraded=true`）；
 - `-OutDir` 可改，但会被**自动加入排除前缀**，避免“报告被下一次扫描当成仓库”；
 - 验收断言 **report.outside-worktrees**：报告目录不在任何被扫描仓库的工作区或 gitdir 内。
 

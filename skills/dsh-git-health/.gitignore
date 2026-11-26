@@ -1,0 +1,11 @@
+# runtime 是运行期产物（日志 / 报告 / 隔离区 / 缓存），不入库
+runtime/logs/*
+runtime/reports/*
+runtime/quarantine/*
+runtime/cache/*
+!runtime/logs/.gitkeep
+!runtime/reports/.gitkeep
+!runtime/quarantine/.gitkeep
+!runtime/cache/.gitkeep
+__pycache__/
+*.pyc

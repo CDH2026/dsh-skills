@@ -1,0 +1,25 @@
+2026-11-27T01:25:52+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:25:54+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:25:55+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:25:56+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:25:57+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:25:59+08:00 [Warn] [txn] Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:26:00+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:26:05+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:26:06+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:26:08+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:26:09+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:01+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:02+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:03+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:04+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:05+08:00 [Warn] [txn] Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。
+2026-11-27T01:27:05+08:00 [Info] [txn] 仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy（1 个动作）
+2026-11-27T01:27:06+08:00 [Info] [txn] 仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy → committed
+2026-11-27T01:27:06+08:00 [Info] [txn] 仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken（1 个动作）
+2026-11-27T01:27:14+08:00 [Info] [txn] 仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken → compensated
+2026-11-27T01:27:14+08:00 [Info] [txn] 仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash（2 个动作）
+2026-11-27T01:27:15+08:00 [Info] [txn] 仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash → committed
+2026-11-27T01:27:15+08:00 [Info] [txn] 仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&测试（1 个动作）
+2026-11-27T01:27:15+08:00 [Info] [txn] 仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&测试 → committed
+2026-11-27T01:27:17+08:00 [Info] [export] RUN_END exit=2 repos=4 actions=5 elapsed=87.9

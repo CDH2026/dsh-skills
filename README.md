@@ -11,7 +11,7 @@ nothing until a task matches.
 | Skill | What it solves |
 | --- | --- |
 | [`dsh-ssh-git-setup`](skills/dsh-ssh-git-setup/SKILL.md) | Passwordless GitHub access for git by decoupling **transport** (network/proxy) from **authentication** (SSH keys). Eight areas: key generation and permissions, `ssh.github.com:443` configuration, HTTPS→SSH remote migration, retiring HTTPS-era config, proxy interaction, three-stage verification, symptom-first troubleshooting, and key lifecycle security. Detail lives in `references/`. |
-| [`dsh-git-health`](skills/dsh-git-health/SKILL.md) | Read-only health audit for every Git repository on a Windows machine: D1–D24 dimensions (activity, dirty tree/stash, dangling and merged branches, sync, integrity, large blobs, secret leaks, hooks, config conflicts, remote credentials, `index.lock`, …), L1/L2 tiering, incremental cache. Produces a machine-readable `report.json` (`meta` / `summary` / `repositories`) plus a same-source `summary.html`. Includes a field dictionary, exit-code and stdout contract, degradation matrix, and no-pollution/no-plaintext-secret guarantees. |
+| [`dsh-git-health`](skills/dsh-git-health/SKILL.md) | Read-only health audit for every Git repository on a Windows machine: D1–D24 dimensions (activity, dirty tree/stash, dangling and merged branches, sync, integrity, large blobs, secret leaks, hooks, config conflicts, remote credentials, `index.lock`, …), L1/L2 tiering, incremental cache. **Three physically separated surfaces**: machine surface (`report.json` / `skipped.json` / `plan-*.json` / `apply-result-*.json` / `*.log`), a render bridge (`render/` — PS adapter + stdlib-only Python renderer, the single place an external interpreter is ever started), and one human surface (`report.html`, single file, offline, zero JS). Templates and theme CSS are separable from all business code, so changing the visuals touches no `.ps1`/`.py`. Also ships an optional rollback-able cleanup pipeline (plan → apply → rollback, Saga-style per-repo transactions, quarantine). Sample of all four links in [`examples/dsh-git-health/`](examples/dsh-git-health/README.md). |
 
 ## Retired skills
 
@@ -47,6 +47,10 @@ skills/
     references/       # optional: long-form docs split out of the body
     scripts/          # optional: helper scripts
     assets/           # optional: templates, images
+
+examples/
+  <skill-name>/       # optional: real artifacts produced by running the skill
+    README.md         # what each artifact is and how to read it
 
 retired/
   <skill-name>/

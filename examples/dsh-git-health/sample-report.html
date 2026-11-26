@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Git 仓库健康诊断 · C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos · 2026-11-27T01:24:18</title>
+<style>
+/* ==========================================================================
+   Git 健康诊断 · 浅色主题（唯一来源：CSS 自定义属性）
+   --------------------------------------------------------------------------
+   规则：
+     * 本文件只允许出现 token 变量 + 基于变量的组件规则；
+     * 组件规则里禁止硬编码 #hex（用例 T-NO-RAW-HEX：任何 #hex 必须出现在
+       `--name: …#hex…;` 形式的 token 声明行上）；
+     * 对比度数值见 tools/contrast-spec.json（46 项基线，实测全绿）。
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --bg:#FFFFFF;
+  --surface:#F6F7F8;
+  --surface-alt:#EDEFF2;
+  --track:#E3E7EC;
+  --text:#14181D;
+  --text-2:#4E5661;
+  --text-3:#656E7B;
+  --accent:#12508F;
+  --danger:#B3261E;
+  --warn:#8A5300;
+  --ok:#0F6B45;
+  --info:#2F5A86;
+  --skip:#525A64;
+  --bg-danger:#FCE8E6;
+  --bg-warn:#FFF4E0;
+  --bg-ok:#E4F5EC;
+  --bg-info:#E8F0FA;
+  --bg-neutral:#EDEFF2;
+  --heat-1:#4E86C6;
+  --heat-2:#2A66AE;
+  --heat-3:#12508F;
+  --log-bg:#1B2027;
+  --log-fatal:#FF6B66;
+  --log-error:#FF9A8F;
+  --log-warn:#F2C14E;
+  --log-info:#D6DCE4;
+  --log-debug:#8A94A1;
+  --rule:#CFD4DB;
+  --focus:var(--accent);
+  --font-sans:-apple-system, "Segoe UI", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --font-mono:"Cascadia Mono", Consolas, "Sarasa Mono SC", monospace;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px;
+  --radius:4px;
+  --row-h:32px;
+  --wrap:1240px;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.55 var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+a { color: var(--accent); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--bg);
+  color: var(--accent);
+  padding: var(--sp-2) var(--sp-3);
+  border: 2px solid var(--focus);
+  z-index: 20;
+}
+.skip-link:focus { left: var(--sp-2); top: var(--sp-2); }
+
+/* ---- 顶栏：品牌 + 无 JS 主题切换 ---- */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+.brand {
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--text);
+}
+.theme-switch { display: flex; align-items: center; gap: var(--sp-1); }
+.theme-in {
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+.theme-switch label {
+  display: inline-block;
+  padding: 4px var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  cursor: pointer;
+  font-size: 12px;
+}
+.theme-switch .theme-in:checked + label {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.theme-switch .theme-in:focus-visible + label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-4) var(--sp-8);
+}
+
+/* ---- 区块 ---- */
+.sect {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  margin: 0 0 var(--sp-6);
+  background: var(--bg);
+}
+.sect > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  cursor: pointer;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.sect > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.sect > summary h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+.sect > summary .hint {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.sect > summary .count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.sect-body { padding: var(--sp-4); }
+.sect-body > :last-child { margin-bottom: 0; }
+
+/* ---- 运行环境横幅 ---- */
+.banner {
+  max-width: var(--wrap);
+  margin: var(--sp-4) auto 0;
+  padding: var(--sp-4);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.banner h1 {
+  margin: 0 0 var(--sp-2);
+  font-size: 20px;
+  line-height: 1.3;
+}
+.banner .sub {
+  color: var(--text-2);
+  font-size: 12px;
+  margin: 0 0 var(--sp-3);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+.facts > div { min-width: 0; }
+.facts dt {
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.status-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-top: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.status-line.ok { border-left: 4px solid var(--ok); }
+.status-line.warn { border-left: 4px solid var(--warn); background: var(--bg-warn); }
+.status-line.danger { border-left: 4px solid var(--danger); background: var(--bg-danger); }
+.status-line .sym { font-size: 15px; }
+.status-line .txt { font-weight: 600; }
+.status-line .meta { color: var(--text-2); font-size: 12px; font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* ---- 徽标（三重编码：底色 + 符号 + 文字） ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.badge .sym { font-size: 11px; }
+.b-danger { color: var(--danger); background: var(--bg-danger); }
+.b-warn   { color: var(--warn); background: var(--bg-warn); }
+.b-ok     { color: var(--ok); background: var(--bg-ok); }
+.b-info   { color: var(--info); background: var(--bg-info); }
+.b-neutral{ color: var(--text-2); background: var(--bg-neutral); }
+
+/* ---- KPI 卡片 ---- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--sp-3);
+}
+.kpi {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  background: var(--surface);
+}
+.kpi.t-danger { border-left-color: var(--danger); }
+.kpi.t-warn { border-left-color: var(--warn); }
+.kpi.t-ok { border-left-color: var(--ok); }
+.kpi.t-info { border-left-color: var(--info); }
+.kpi.t-neutral { border-left-color: var(--text-2); }
+.kpi .label { color: var(--text-2); font-size: 12px; letter-spacing: .02em; }
+.kpi .value {
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.kpi .unit { font-size: 12px; color: var(--text-2); margin-left: 4px; font-weight: 400; }
+.kpi .hint { color: var(--text-3); font-size: 11px; margin-top: 4px; }
+
+/* ---- 风险分布 ---- */
+.stack {
+  display: flex;
+  height: 14px;
+  background: var(--track);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: var(--sp-3);
+}
+.stack .seg { height: 100%; }
+.stack .seg.b-danger { background: var(--danger); }
+.stack .seg.b-warn { background: var(--warn); }
+.stack .seg.b-ok { background: var(--ok); }
+.stack .seg.b-neutral { background: var(--text-3); }
+.rows { display: grid; gap: var(--sp-2); }
+.rowline {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 120px;
+  gap: var(--sp-3);
+  align-items: center;
+}
+.rowline .name { color: var(--text-2); font-size: 12px; }
+.bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; height: 100%; }
+.bar > span.b-danger { background: var(--danger); }
+.bar > span.b-warn { background: var(--warn); }
+.bar > span.b-ok { background: var(--ok); }
+.bar > span.b-neutral { background: var(--text-3); }
+.rowline .num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.note { color: var(--text-2); font-size: 12px; margin: var(--sp-2) 0 0; }
+
+/* ---- 维度小倍数（同尺度重复） ---- */
+.multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--sp-3);
+}
+.multiple { min-width: 0; border-bottom: 1px solid var(--rule); padding-bottom: var(--sp-2); }
+.multiple .head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: 12px;
+}
+.multiple .id { font-family: var(--font-mono); color: var(--text-3); }
+.multiple .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.multiple .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.multiple .bar { margin-top: 6px; }
+.multiple .bar > span { background: var(--accent); }
+.multiple.zero .bar > span { background: var(--track); }
+.multiple.unrun .bar > span { background: var(--track); }
+.multiple.unrun .nm { color: var(--text-3); }
+.multiple.unrun .val { color: var(--text-3); }
+
+/* ---- 热力矩阵 ---- */
+.tablewrap { overflow-x: auto; }
+table.grid { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.grid caption {
+  text-align: left;
+  color: var(--text-2);
+  font-size: 12px;
+  padding-bottom: var(--sp-2);
+}
+table.grid th, table.grid td {
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+table.grid thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11px;
+  letter-spacing: .02em;
+  z-index: 1;
+}
+table.grid tbody tr:nth-child(even) { background: var(--surface-alt); }
+table.grid td.num, table.grid th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.heat td.hc { width: 18px; height: 18px; padding: 2px; text-align: center; }
+.heat .repocol { min-width: 180px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot {
+  display: inline-block;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.dot.d0 { width: 10px; height: 10px; color: var(--text-3); text-align: center; line-height: 10px; font-size: 10px; }
+.dot.d1 { width: 6px; height: 6px; background: var(--heat-1); }
+.dot.d2 { width: 10px; height: 10px; background: var(--heat-2); }
+.dot.d3 { width: 14px; height: 14px; background: var(--heat-3); }
+.dot.dn { width: 10px; height: 10px; border: 1px solid var(--rule); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); font-size: 12px; color: var(--text-2); }
+.legend .item { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---- 明细表 ---- */
+table.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.data caption {
+  text-align: left; color: var(--text-2); font-size: 12px; padding-bottom: var(--sp-2);
+}
+table.data th, table.data td {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+table.data thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+table.data tbody tr:nth-child(even) { background: var(--surface-alt); }
+table.data td.num { text-align: right; font-family: var(--font-mono); }
+table.data .path { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+table.data .mono { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+table.data ul { margin: 4px 0 0; padding-left: 18px; }
+table.data li { margin: 2px 0; }
+
+details.sub > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 2px 0;
+}
+details.sub > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+
+/* ---- 长内容裁剪：快照/命令列不允许把表格撑破（H-a11y-6 无横向溢出） ---- */
+table.data.fixed { table-layout: fixed; }
+table.data .clip {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+table.data col.c-15 { width: 15%; }
+table.data col.c-14 { width: 14%; }
+table.data col.c-12 { width: 12%; }
+table.data col.c-10 { width: 10%; }
+table.data col.c-8 { width: 8%; }
+table.data col.c-auto { width: auto; }
+
+/* ---- 清理计划 / 执行结果 ---- */
+.bannerline {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--info);
+  background: var(--bg-info);
+  color: var(--text);
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius);
+  margin: 0 0 var(--sp-3);
+  font-size: 13px;
+}
+.tier { border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: var(--sp-3); }
+.tier > .tierhead {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+.tier > .tierhead .task { font-family: var(--font-mono); font-weight: 600; }
+.tier > .tierhead .desc { color: var(--text-2); font-size: 12px; }
+.tier > .tierhead .count { margin-left: auto; font-family: var(--font-mono); color: var(--text-2); font-size: 12px; }
+.tier.tier-2 > .tierhead { border-left: 4px solid var(--warn); }
+.tier.tier-3 > .tierhead { border-left: 4px solid var(--danger); }
+.tier.rejected { opacity: .72; }
+.tier.rejected .task { text-decoration: line-through; }
+.tier .tierbody { padding: var(--sp-3); }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.chip {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 4px var(--sp-3);
+  background: var(--surface);
+  font-size: 12px;
+}
+.chip .n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; margin-left: 6px; }
+.chip.c-ok { border-color: var(--ok); }
+.chip.c-warn { border-color: var(--warn); }
+.chip.c-danger { border-color: var(--danger); }
+
+.state {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--radius);
+  font-size: 12px;
+}
+.state .sym { font-size: 11px; }
+
+.repocard { border: 1px solid var(--rule); border-radius: var(--radius); margin-bottom: var(--sp-3); }
+.repocard > .repohead {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); background: var(--surface); border-bottom: 1px solid var(--rule);
+}
+.repocard > .repohead .rid { font-family: var(--font-mono); font-weight: 600; overflow-wrap: anywhere; }
+.repocard > .repohead .err { color: var(--danger); font-size: 12px; flex-basis: 100%; }
+.repocard .repobody { padding: var(--sp-3); }
+
+.empty {
+  border: 1px dashed var(--rule);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+  color: var(--text-2);
+  background: var(--surface);
+}
+.empty .why { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+
+
+/* 档位徽标（T1/T2/T3）：颜色 + 文字，不单靠颜色 */
+.badge.tier-1 { color: var(--ok); background: var(--bg-ok); }
+.badge.tier-2 { color: var(--warn); background: var(--bg-warn); }
+.badge.tier-3 { color: var(--danger); background: var(--bg-danger); }
+.chip.lv-fatal, .chip.lv-error, .chip.lv-warn, .chip.lv-info, .chip.lv-debug { background: var(--log-bg); }
+.chip.lv-fatal { color: var(--log-fatal); border-color: var(--log-fatal); }
+.chip.lv-error { color: var(--log-error); border-color: var(--log-error); }
+.chip.lv-warn { color: var(--log-warn); border-color: var(--log-warn); }
+.chip.lv-info { color: var(--log-info); border-color: var(--log-info); }
+.chip.lv-debug { color: var(--log-debug); border-color: var(--log-debug); }
+
+/* ---- 日志面板（跨主题统一深色终端底） ---- */
+.logbox {
+  background: var(--log-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--sp-2) 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.loggroup { border-bottom: 1px solid var(--log-debug); }
+.loggroup:last-child { border-bottom: 0; }
+.loggroup > summary {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: 6px var(--sp-3);
+  cursor: pointer;
+  color: var(--log-info);
+}
+.loggroup > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.loggroup > summary .count { margin-left: auto; color: var(--log-debug); }
+.lv-fatal { color: var(--log-fatal); }
+.lv-error { color: var(--log-error); }
+.lv-warn { color: var(--log-warn); }
+.lv-info { color: var(--log-info); }
+.lv-debug { color: var(--log-debug); }
+.loggroup.lv-fatal > summary { color: var(--log-fatal); }
+.loggroup.lv-error > summary { color: var(--log-error); }
+.loggroup.lv-warn > summary { color: var(--log-warn); }
+.loggroup.lv-info > summary { color: var(--log-info); }
+.loggroup.lv-debug > summary { color: var(--log-debug); }
+.loglines { margin: 0; padding: 0 0 var(--sp-2); list-style: none; }
+.loglines li {
+  display: grid;
+  grid-template-columns: 168px 62px minmax(0, 1fr);
+  gap: var(--sp-2);
+  padding: 1px var(--sp-3);
+  color: var(--log-info);
+}
+.loglines .t { color: var(--log-debug); font-variant-numeric: tabular-nums; }
+.loglines .m { white-space: pre-wrap; overflow-wrap: anywhere; }
+.loglines .src { color: var(--log-debug); }
+.logmore { padding: var(--sp-2) var(--sp-3); color: var(--log-warn); }
+
+/* ---- 页脚 ---- */
+.foot {
+  max-width: var(--wrap);
+  margin: 0 auto var(--sp-8);
+  padding: var(--sp-4);
+  border-top: 1px solid var(--rule);
+  color: var(--text-2);
+  font-size: 12px;
+}
+.foot dl { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 4px var(--sp-4); margin: 0 0 var(--sp-3); }
+.foot dt { color: var(--text-3); }
+.foot dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
+.foot .legend { color: var(--text-2); }
+
+/* ---- 320px 退化 ---- */
+@media (max-width: 640px) {
+  .wrap { padding: var(--sp-3); }
+  .banner { margin: var(--sp-3) var(--sp-3) 0; padding: var(--sp-3); }
+  .rowline { grid-template-columns: 72px minmax(0, 1fr); }
+  .rowline .num { grid-column: 2; text-align: left; }
+  .loglines li { grid-template-columns: 1fr; }
+  table.data .hide-sm, table.grid .hide-sm { display: none; }
+}
+
+/* ---- 打印：强制浅色、全部展开、去底色保留边框 ---- */
+@media print {
+  html, html[data-theme="dark"], html:has(#theme-dark:checked) {
+    --bg:#FFFFFF;
+    --surface:#FFFFFF;
+    --surface-alt:#FFFFFF;
+    --track:#E3E7EC;
+    --text:#14181D;
+    --text-2:#4E5661;
+    --text-3:#656E7B;
+    --accent:#12508F;
+    --danger:#B3261E;
+    --warn:#8A5300;
+    --ok:#0F6B45;
+    --info:#2F5A86;
+    --bg-danger:#FFFFFF;
+    --bg-warn:#FFFFFF;
+    --bg-ok:#FFFFFF;
+    --bg-info:#FFFFFF;
+    --bg-neutral:#FFFFFF;
+    --log-bg:#FFFFFF;
+    --log-fatal:#B3261E;
+    --log-error:#B3261E;
+    --log-warn:#8A5300;
+    --log-info:#14181D;
+    --log-debug:#4E5661;
+    color-scheme: light;
+  }
+  .no-print { display: none !important; }
+  details { content-visibility: visible !important; }
+  details:not([open]) > *:not(summary) { display: block !important; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  .sect, .tier, .repocard, .kpi, .multiple { break-inside: avoid; page-break-inside: avoid; }
+  .sect > summary { background: var(--bg); }
+  body { font-size: 11pt; }
+  .tablewrap { overflow: visible; }
+  table.grid thead th, table.data thead th { position: static; }
+}
+
+/* ==========================================================================
+   Git 健康诊断 · 深色主题
+   --------------------------------------------------------------------------
+   本文件只做 token 覆盖，不写组件规则（组件规则在 theme-light.css 里用变量）。
+   三条覆盖路径：
+     1. html[data-theme="dark"]        —— 显式标记（CI / 截图脚本用）
+     2. html:has(#theme-dark:checked)  —— 无 JS 主题切换（现代浏览器）
+     3. @media (prefers-color-scheme: dark) —— 跟随系统，且用户未显式选浅色
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#14181D;
+  --surface:#1D222A;
+  --surface-alt:#272E39;
+  --track:#2B333F;
+  --text:#E9ECEF;
+  --text-2:#B3BBC5;
+  --text-3:#98A1AD;
+  --accent:#7FB3E8;
+  --danger:#FF9A8F;
+  --warn:#F2C14E;
+  --ok:#6ED3A0;
+  --info:#8FBCE8;
+  --skip:#98A1AD;
+  --bg-danger:#3D1D1A;
+  --bg-warn:#3A2E10;
+  --bg-ok:#123325;
+  --bg-info:#1B2C40;
+  --bg-neutral:#272E39;
+  --heat-1:#4E86C6;
+  --heat-2:#9CC7F0;
+  --heat-3:#CBE2F8;
+  --log-bg:#1B2027;
+  --log-fatal:#FF6B66;
+  --log-error:#FF9A8F;
+  --log-warn:#F2C14E;
+  --log-info:#D6DCE4;
+  --log-debug:#8A94A1;
+  --rule:#3A424E;
+  --focus:var(--accent);
+}
+
+html:has(#theme-dark:checked) {
+  color-scheme: dark;
+  --bg:#14181D;
+  --surface:#1D222A;
+  --surface-alt:#272E39;
+  --track:#2B333F;
+  --text:#E9ECEF;
+  --text-2:#B3BBC5;
+  --text-3:#98A1AD;
+  --accent:#7FB3E8;
+  --danger:#FF9A8F;
+  --warn:#F2C14E;
+  --ok:#6ED3A0;
+  --info:#8FBCE8;
+  --skip:#98A1AD;
+  --bg-danger:#3D1D1A;
+  --bg-warn:#3A2E10;
+  --bg-ok:#123325;
+  --bg-info:#1B2C40;
+  --bg-neutral:#272E39;
+  --heat-1:#4E86C6;
+  --heat-2:#9CC7F0;
+  --heat-3:#CBE2F8;
+  --log-bg:#1B2027;
+  --log-fatal:#FF6B66;
+  --log-error:#FF9A8F;
+  --log-warn:#F2C14E;
+  --log-info:#D6DCE4;
+  --log-debug:#8A94A1;
+  --rule:#3A424E;
+  --focus:var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="dark"]):not(:has(#theme-light:checked)):not(:has(#theme-dark:checked)) {
+    color-scheme: dark;
+    --bg:#14181D;
+    --surface:#1D222A;
+    --surface-alt:#272E39;
+    --track:#2B333F;
+    --text:#E9ECEF;
+    --text-2:#B3BBC5;
+    --text-3:#98A1AD;
+    --accent:#7FB3E8;
+    --danger:#FF9A8F;
+    --warn:#F2C14E;
+    --ok:#6ED3A0;
+    --info:#8FBCE8;
+    --skip:#98A1AD;
+    --bg-danger:#3D1D1A;
+    --bg-warn:#3A2E10;
+    --bg-ok:#123325;
+    --bg-info:#1B2C40;
+    --bg-neutral:#272E39;
+    --heat-1:#4E86C6;
+    --heat-2:#9CC7F0;
+    --heat-3:#CBE2F8;
+    --log-bg:#1B2027;
+    --log-fatal:#FF6B66;
+    --log-error:#FF9A8F;
+    --log-warn:#F2C14E;
+    --log-info:#D6DCE4;
+    --log-debug:#8A94A1;
+    --rule:#3A424E;
+    --focus:var(--accent);
+  }
+}
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div class="topbar no-print">
+  <span class="brand">Git 仓库健康诊断</span>
+  <div class="theme-switch" role="group" aria-label="主题切换">
+    <input class="theme-in" type="radio" name="theme" id="theme-auto" checked>
+    <label for="theme-auto">跟随系统</label>
+    <input class="theme-in" type="radio" name="theme" id="theme-light">
+    <label for="theme-light">浅色</label>
+    <input class="theme-in" type="radio" name="theme" id="theme-dark">
+    <label for="theme-dark">深色</label>
+  </div>
+</div>
+
+<header class="banner" role="banner">
+  
+  <h1>Git 仓库健康诊断报告</h1>
+  <p class="sub">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos · 诊断与渲染合计 8.0 秒 · 人面与机器面同源</p>
+  <dl class="facts">
+    <div><dt>运行环境</dt><dd>PowerShell 7.7.0</dd></div>
+    <div><dt>Git</dt><dd>git version 2.56.0.windows.2</dd></div>
+    <div><dt>长路径</dt><dd>开</dd></div>
+    <div><dt>并发模型</dt><dd>Runspace × 4</dd></div>
+    <div><dt>编码</dt><dd>utf8BOM</dd></div>
+    <div><dt>网络比对</dt><dd>关</dd></div>
+  </dl>
+
+  
+  <div class="status-line ok">
+    <span class="sym" aria-hidden="true">●</span>
+    <span class="txt">HTML 人面报告：已生成</span>
+    <span class="meta">status=ok · reason= · 解释器 python 3.13.13 · 引擎 builtin-mustache · 耗时 — · 模板指纹 c4d1a85dfc62</span>
+  </div>
+  
+  
+
+  
+  <div class="bannerline">
+    <strong>降级项（1）</strong>
+    <ul>
+      <li><span aria-hidden="true">◆</span> <code>REMOTE_CHECK_OFF</code> — D19 远程 HEAD 比对默认关闭（-CheckRemoteHead 开启），DefaultBranchDrift=NotChecked</li>
+    </ul>
+  </div>
+  
+  
+</header>
+
+
+<main id="main" class="wrap">
+<section id="kpi" class="sect" aria-labelledby="kpi-h">
+  <div class="sect-body">
+    <h2 id="kpi-h">概览（KPI）</h2>
+    <div class="kpis">
+      
+      <div class="kpi t-neutral">
+        <div class="label"><span aria-hidden="true">▤</span> 仓库总数</div>
+        <div class="value" data-kpi="total">6<span class="unit">个</span></div>
+        <div class="hint">本次扫描发现并去重后的仓库</div>
+      </div>
+      
+      <div class="kpi t-danger">
+        <div class="label"><span aria-hidden="true">▲</span> 高危仓库</div>
+        <div class="value" data-kpi="high">1<span class="unit">个</span></div>
+        <div class="hint">风险等级 High；判风险读 JSON，不读退出码</div>
+      </div>
+      
+      <div class="kpi t-warn">
+        <div class="label"><span aria-hidden="true">◆</span> 中危仓库</div>
+        <div class="value" data-kpi="medium">0<span class="unit">个</span></div>
+        <div class="hint">风险等级 Medium</div>
+      </div>
+      
+      <div class="kpi t-ok">
+        <div class="label"><span aria-hidden="true">●</span> 低危仓库</div>
+        <div class="value" data-kpi="low">5<span class="unit">个</span></div>
+        <div class="hint">风险等级 Low</div>
+      </div>
+      
+      <div class="kpi t-neutral">
+        <div class="label"><span aria-hidden="true">–</span> 跳过</div>
+        <div class="value" data-kpi="skipped">0<span class="unit">个</span></div>
+        <div class="hint">无权限/损坏/.git 缺失等；明细见跳过清单</div>
+      </div>
+      
+      <div class="kpi t-info">
+        <div class="label"><span aria-hidden="true">◑</span> L2 触发</div>
+        <div class="value" data-kpi="l2">1<span class="unit">个</span></div>
+        <div class="hint">跑过深度维度的仓库数</div>
+      </div>
+      
+      <div class="kpi t-ok">
+        <div class="label"><span aria-hidden="true">●</span> 清理提交数</div>
+        <div class="value" data-kpi="cleanup">4<span class="unit">个</span></div>
+        <div class="hint">已执行动作（apply-result）</div>
+      </div>
+      
+      <div class="kpi t-neutral">
+        <div class="label"><span aria-hidden="true">↺</span> 补偿数</div>
+        <div class="value" data-kpi="comp">0<span class="unit">个</span></div>
+        <div class="hint">失败后回滚成功的动作数</div>
+      </div>
+      
+    </div>
+    
+    
+  </div>
+</section>
+
+<section id="risk" class="sect" aria-labelledby="risk-h">
+  <div class="sect-body">
+    <h2 id="risk-h">风险分布</h2>
+    
+    
+    <div class="stack" role="img" aria-label="风险等级堆叠条：高危 1 个，中危 0 个，低危 5 个，未知 0 个">
+      <span class="seg b-danger" style="width:16.7%"></span><span class="seg b-warn" style="width:0.0%"></span><span class="seg b-ok" style="width:83.3%"></span><span class="seg b-neutral" style="width:0.0%"></span>
+    </div>
+    <div class="rows">
+      
+      <div class="rowline">
+        <span class="name"><span aria-hidden="true">▲</span> 高危</span>
+        <span class="bar"><span class="b-danger" style="width:16.7%"></span></span>
+        <span class="num">1 个 · 16.7%</span>
+      </div>
+      
+      <div class="rowline">
+        <span class="name"><span aria-hidden="true">◆</span> 中危</span>
+        <span class="bar"><span class="b-warn" style="width:0.0%"></span></span>
+        <span class="num">0 个 · 0.0%</span>
+      </div>
+      
+      <div class="rowline">
+        <span class="name"><span aria-hidden="true">●</span> 低危</span>
+        <span class="bar"><span class="b-ok" style="width:83.3%"></span></span>
+        <span class="num">5 个 · 83.3%</span>
+      </div>
+      
+      <div class="rowline">
+        <span class="name"><span aria-hidden="true">?</span> 未知</span>
+        <span class="bar"><span class="b-neutral" style="width:0.0%"></span></span>
+        <span class="num">0 个 · 0.0%</span>
+      </div>
+      
+    </div>
+    <p class="note">共 6 个仓库 · 平均风险分 23.2。判风险读这里与 JSON，不要读进程退出码。</p>
+    
+    
+    
+  </div>
+</section>
+
+
+<section id="dimensions" class="sect" aria-labelledby="dim-h">
+  <div class="sect-body">
+    <h2 id="dim-h">维度小倍数（24 个维度，同一尺度）</h2>
+    <p class="note">每格一条：命中仓库数 / 运行覆盖数（条长 = 命中率，横向可比）。已运行 24 / 24 个维度。</p>
+    <div class="multiples">
+      
+      <div class="multiple zero" title="维度 D1 活跃度（僵尸/陈旧）：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D1</span>
+          <span class="nm">活跃度（僵尸/陈旧）</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D1 活跃度（僵尸/陈旧）：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D2 工作区脏状态/Stash：命中 3 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D2</span>
+          <span class="nm">工作区脏状态/Stash</span>
+          <span class="val">3/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D2 工作区脏状态/Stash：命中 3 个仓库，运行覆盖 6 个仓库"><span style="width:50.0%"></span></div>
+        <div class="note">50.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D3 悬置/已合并未删分支：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D3</span>
+          <span class="nm">悬置/已合并未删分支</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D3 悬置/已合并未删分支：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D4 本地/远程同步：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D4</span>
+          <span class="nm">本地/远程同步</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D4 本地/远程同步：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D5 对象库完整性/体积：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D5</span>
+          <span class="nm">对象库完整性/体积</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D5 对象库完整性/体积：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1+L2</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D6 历史大文件：命中 0 个仓库，运行覆盖 1 个仓库">
+        <div class="head">
+          <span class="id">D6</span>
+          <span class="nm">历史大文件</span>
+          <span class="val">0/1</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D6 历史大文件：命中 0 个仓库，运行覆盖 1 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L2</div>
+      </div>
+      
+      <div class="multiple" title="维度 D7 敏感信息泄露（工作区）：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D7</span>
+          <span class="nm">敏感信息泄露（工作区）</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D7 敏感信息泄露（工作区）：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D8 代码热点：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D8</span>
+          <span class="nm">代码热点</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D8 代码热点：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D9 项目卫生：命中 6 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D9</span>
+          <span class="nm">项目卫生</span>
+          <span class="val">6/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D9 项目卫生：命中 6 个仓库，运行覆盖 6 个仓库"><span style="width:100.0%"></span></div>
+        <div class="note">100.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D10 LFS/子模块：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D10</span>
+          <span class="nm">LFS/子模块</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D10 LFS/子模块：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D11 游离 HEAD/工作树：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D11</span>
+          <span class="nm">游离 HEAD/工作树</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D11 游离 HEAD/工作树：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D12 浅克隆/部分克隆：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D12</span>
+          <span class="nm">浅克隆/部分克隆</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D12 浅克隆/部分克隆：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D13 replace-refs/grafts：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D13</span>
+          <span class="nm">replace-refs/grafts</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D13 replace-refs/grafts：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D14 对象库 alternates：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D14</span>
+          <span class="nm">对象库 alternates</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D14 对象库 alternates：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D15 reflog/gc 状态：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D15</span>
+          <span class="nm">reflog/gc 状态</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D15 reflog/gc 状态：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D16 Hooks 异常：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D16</span>
+          <span class="nm">Hooks 异常</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D16 Hooks 异常：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D17 配置分层冲突：命中 6 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D17</span>
+          <span class="nm">配置分层冲突</span>
+          <span class="val">6/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D17 配置分层冲突：命中 6 个仓库，运行覆盖 6 个仓库"><span style="width:100.0%"></span></div>
+        <div class="note">100.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D18 远程 URL 卫生：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D18</span>
+          <span class="nm">远程 URL 卫生</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D18 远程 URL 卫生：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D19 默认分支漂移：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D19</span>
+          <span class="nm">默认分支漂移</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D19 默认分支漂移：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D20 标签卫生：命中 0 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D20</span>
+          <span class="nm">标签卫生</span>
+          <span class="val">0/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D20 标签卫生：命中 0 个仓库，运行覆盖 6 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple zero" title="维度 D21 LFS 指针完整性：命中 0 个仓库，运行覆盖 1 个仓库">
+        <div class="head">
+          <span class="id">D21</span>
+          <span class="nm">LFS 指针完整性</span>
+          <span class="val">0/1</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D21 LFS 指针完整性：命中 0 个仓库，运行覆盖 1 个仓库"><span style="width:0.0%"></span></div>
+        <div class="note">0.0% 命中率 · L2</div>
+      </div>
+      
+      <div class="multiple" title="维度 D22 子模块游离/未初始化：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D22</span>
+          <span class="nm">子模块游离/未初始化</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D22 子模块游离/未初始化：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D23 仓库配置密钥：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D23</span>
+          <span class="nm">仓库配置密钥</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D23 仓库配置密钥：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+      <div class="multiple" title="维度 D24 index.lock 残留：命中 1 个仓库，运行覆盖 6 个仓库">
+        <div class="head">
+          <span class="id">D24</span>
+          <span class="nm">index.lock 残留</span>
+          <span class="val">1/6</span>
+        </div>
+        <div class="bar" role="img" aria-label="维度 D24 index.lock 残留：命中 1 个仓库，运行覆盖 6 个仓库"><span style="width:16.7%"></span></div>
+        <div class="note">16.7% 命中率 · L1</div>
+      </div>
+      
+    </div>
+    
+  </div>
+</section>
+
+
+
+<details class="sect" >
+  <summary>
+    <h2>仓库 × 维度热力矩阵</h2>
+    <span class="hint">4 档强度（小块=1、中块=2、大块=3+，色块之外还有大小差异，黑白打印可判读）</span>
+    <span class="count">6 / 6 个仓库</span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    <div class="tablewrap">
+      <table class="grid heat">
+        <caption>每格是一个仓库在一个维度上的问题命中数；格内不放数字，数值由“问题合计”列承载，每格 aria-label 给出完整描述。</caption>
+        <thead>
+          <tr>
+            <th scope="col">仓库</th>
+            <th scope="col" class="num">D1</th><th scope="col" class="num">D2</th><th scope="col" class="num">D3</th><th scope="col" class="num">D4</th><th scope="col" class="num">D5</th><th scope="col" class="num">D6</th><th scope="col" class="num">D7</th><th scope="col" class="num">D8</th><th scope="col" class="num">D9</th><th scope="col" class="num">D10</th><th scope="col" class="num">D11</th><th scope="col" class="num">D12</th><th scope="col" class="num">D13</th><th scope="col" class="num">D14</th><th scope="col" class="num">D15</th><th scope="col" class="num">D16</th><th scope="col" class="num">D17</th><th scope="col" class="num">D18</th><th scope="col" class="num">D19</th><th scope="col" class="num">D20</th><th scope="col" class="num">D21</th><th scope="col" class="num">D22</th><th scope="col" class="num">D23</th><th scope="col" class="num">D24</th>
+            <th scope="col" class="num">问题合计</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试"><span aria-hidden="true">▲</span> 中文 仓库&amp;测试</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D2 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D3 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D6 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D7 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D18 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D21 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D22 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D23 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 中文 仓库&amp;测试 维度 D24 命中 0 项">·</span></td>
+            <td class="num">5</td>
+          </tr>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash"><span aria-hidden="true">●</span> dirty-stash</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 dirty-stash 维度 D2 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D3 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 dirty-stash 维度 D6 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D7 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 dirty-stash 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 dirty-stash 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D18 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 dirty-stash 维度 D21 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D22 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 dirty-stash 维度 D23 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 dirty-stash 维度 D24 命中 1 项"></span></td>
+            <td class="num">4</td>
+          </tr>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken"><span aria-hidden="true">●</span> submodule-broken</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 submodule-broken 维度 D2 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D3 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 submodule-broken 维度 D6 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D7 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 submodule-broken 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 submodule-broken 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D18 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 submodule-broken 维度 D21 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 submodule-broken 维度 D22 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D23 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 submodule-broken 维度 D24 命中 0 项">·</span></td>
+            <td class="num">4</td>
+          </tr>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy"><span aria-hidden="true">●</span> branchy</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D2 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 branchy 维度 D3 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 branchy 维度 D6 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D7 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 branchy 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 branchy 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D18 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 branchy 维度 D21 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D22 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D23 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 branchy 维度 D24 命中 0 项">·</span></td>
+            <td class="num">3</td>
+          </tr>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head"><span aria-hidden="true">●</span> broken-head</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 broken-head 维度 D2 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D3 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 broken-head 维度 D6 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D7 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 broken-head 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 broken-head 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D18 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 broken-head 维度 D21 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D22 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D23 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 broken-head 维度 D24 命中 0 项">·</span></td>
+            <td class="num">3</td>
+          </tr>
+          
+          <tr>
+            <th scope="row" class="repocol" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal"><span aria-hidden="true">●</span> normal</th>
+            <td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D1 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D2 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D3 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D4 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D5 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 normal 维度 D6 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D7 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D8 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 normal 维度 D9 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D10 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D11 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D12 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D13 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D14 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D15 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D16 命中 0 项">·</span></td><td class="hc"><span class="dot d1" role="img" aria-label="仓库 normal 维度 D17 命中 1 项"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D18 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D19 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D20 命中 0 项">·</span></td><td class="hc"><span class="dot dn" role="img" aria-label="仓库 normal 维度 D21 命中 0 项（该维度未运行）"></span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D22 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D23 命中 0 项">·</span></td><td class="hc"><span class="dot d0" role="img" aria-label="仓库 normal 维度 D24 命中 0 项">·</span></td>
+            <td class="num">2</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span class="item"><span class="dot d0" aria-hidden="true">·</span>0 项命中</span><span class="item"><span class="dot d1" aria-hidden="true"></span>1 项</span><span class="item"><span class="dot d2" aria-hidden="true"></span>2 项</span><span class="item"><span class="dot d3" aria-hidden="true"></span>≥3 项</span><span class="item"><span class="dot dn" aria-hidden="true"></span>维度未运行</span>
+    </div>
+    
+    
+  </div>
+</details>
+
+
+
+<details class="sect" open>
+  <summary>
+    <h2>清理计划（agent 选择视图）</h2>
+    <span class="hint">T1/T2/T3 分档 · 已启用项打勾 · 被否决项删除线灰显</span>
+    <span class="count">5 批 / 5 个动作</span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    <dl class="facts">
+      <div><dt>计划文件</dt><dd>plan-20261127-012549.json</dd></div>
+      <div><dt>生成时间</dt><dd>2026-11-27T01:27:05</dd></div>
+      <div><dt>策略档位</dt><dd>T1T2</dd></div>
+      <div><dt>运行模式</dt><dd>已执行</dd></div>
+      
+      <div><dt>可回滚动作</dt><dd>5</dd></div>
+      <div><dt>需人工动作</dt><dd>0</dd></div>
+      
+      <div><dt>隔离区</dt><dd>C:\Users\user\.dsh\skills\runtime\quarantine\20261127-012549</dd></div>
+      <div><dt>保留天数</dt><dd>14</dd></div>
+    </dl>
+
+    
+    
+    <div class="tier tier-1">
+      <div class="tierhead">
+        <span class="sym" aria-hidden="true">✔</span>
+        <span class="task">RemoveMergedBranches</span>
+        <span class="badge tier-1">T1 · 低风险（可直接执行）</span>
+        <span class="desc">已合并分支长期堆积会让分支列表失真，也让&quot;DanglingBranches&quot;这类判断失去信噪比</span>
+        <span class="count">1 个动作 · 已启用</span>
+      </div>
+      <div class="tierbody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>RemoveMergedBranches 的逐仓库动作（before 快照来自计划时刻；长单元格用省略号裁剪，完整值在悬停提示里）</caption>
+            <colgroup>
+              <col class="c-12"><col class="c-12"><col class="c-auto">
+              <col class="c-14"><col class="c-8"><col class="c-8">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">仓库</th>
+                <th scope="col">命令</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">回滚</th>
+                <th scope="col" class="hide-sm">风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">RemoveMergedBranches-0001</th>
+                <td class="mono" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy">branchy</td>
+                <td class="mono"><span class="clip" title="git branch -d feature-no-upstream &amp;&amp; git branch -d merged-branch &amp;&amp; git branch -d tracked-gone">git branch -d feature-no-upstream &amp;&amp; git branch -d merged-branch &amp;&amp; git branch -d tracked-gone</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;feature-no-upstream&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;, &quot;merged-branch&quot;: &quot;288f423a5c0d46d58c762d079ede18c0b4719e13&quot;, &quot;tracked-gone&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;}">{&quot;feature-no-upstream&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;, &quot;merged-branch&quot;: &quot;288f423a5c0d46d58c762d079ede18c0b4719e13&quot;, &quot;tracked-gone&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;}</span></td>
+                <td class="hide-sm">可回滚</td>
+                <td class="hide-sm num">15 → 8</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+      </div>
+    </div>
+    
+    <div class="tier tier-1">
+      <div class="tierhead">
+        <span class="sym" aria-hidden="true">✔</span>
+        <span class="task">SubmoduleSync</span>
+        <span class="badge tier-1">T1 · 低风险（可直接执行）</span>
+        <span class="desc">子模块 URL 变更后不同步会让 update 拉错地址；未初始化的子模块让构建直接失败</span>
+        <span class="count">1 个动作 · 已启用</span>
+      </div>
+      <div class="tierbody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>SubmoduleSync 的逐仓库动作（before 快照来自计划时刻；长单元格用省略号裁剪，完整值在悬停提示里）</caption>
+            <colgroup>
+              <col class="c-12"><col class="c-12"><col class="c-auto">
+              <col class="c-14"><col class="c-8"><col class="c-8">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">仓库</th>
+                <th scope="col">命令</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">回滚</th>
+                <th scope="col" class="hide-sm">风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">SubmoduleSync-0002</th>
+                <td class="mono" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken">submodule-broken</td>
+                <td class="mono"><span class="clip" title="git submodule sync --recursive &amp;&amp; git submodule update --init --recursive">git submodule sync --recursive &amp;&amp; git submodule update --init --recursive</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;submodules&quot;: {&quot;sub&quot;: &quot;1111111111111111111111111111111111111111&quot;}, &quot;uninitialized&quot;: [&quot;sub&quot;], &quot;urlMismatch&quot;: true}">{&quot;submodules&quot;: {&quot;sub&quot;: &quot;1111111111111111111111111111111111111111&quot;}, &quot;uninitialized&quot;: [&quot;sub&quot;], &quot;urlMismatch&quot;: true}</span></td>
+                <td class="hide-sm">可回滚</td>
+                <td class="hide-sm num">18 → 8</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+      </div>
+    </div>
+    
+    <div class="tier tier-2">
+      <div class="tierhead">
+        <span class="sym" aria-hidden="true">✔</span>
+        <span class="task">IndexLockRemove</span>
+        <span class="badge tier-2">T2 · 中风险（需显式授权）</span>
+        <span class="desc">残留 index.lock 会让后续所有 git 操作报 &quot;index.lock exists&quot;，是&quot;仓库突然不能用了&quot;的最常见原因</span>
+        <span class="count">1 个动作 · 已启用</span>
+      </div>
+      <div class="tierbody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>IndexLockRemove 的逐仓库动作（before 快照来自计划时刻；长单元格用省略号裁剪，完整值在悬停提示里）</caption>
+            <colgroup>
+              <col class="c-12"><col class="c-12"><col class="c-auto">
+              <col class="c-14"><col class="c-8"><col class="c-8">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">仓库</th>
+                <th scope="col">命令</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">回滚</th>
+                <th scope="col" class="hide-sm">风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">IndexLockRemove-0003</th>
+                <td class="mono" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash">dirty-stash</td>
+                <td class="mono"><span class="clip" title="MoveToQuarantine &#x27;C:\Users\user\.dsh\dsh-temptask\2026-11-24-19-19-16\tests\fixtures\repos\dirty-stash\.git\index.lock&#x27; &amp;&amp; Remove-Item &#x27;C:\Users\user\.dsh\dsh-temptask\2026-11-24-19-19-16\tests\fixtures\repos\dirty-stash\.git\index.lock&#x27;">MoveToQuarantine &#x27;C:\Users\user\.dsh\dsh-temptask\2026-11-24-19-19-16\tests\fixtures\repos\dirty-stash\.git\index.lock&#x27; &amp;&amp; Remove-Item &#x27;C:\Users\user\.dsh\dsh-temptask\2026-11-24-19-19-16\tests\fixtures\repos\dirty-stash\.git\index.lock&#x27;</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;ageMinutes&quot;: 62.3, &quot;bytes&quot;: 6, &quot;lockPath&quot;: &quot;C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}">{&quot;ageMinutes&quot;: 62.3, &quot;bytes&quot;: 6, &quot;lockPath&quot;: &quot;C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}</span></td>
+                <td class="hide-sm">可回滚</td>
+                <td class="hide-sm num">25 → 10</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+      </div>
+    </div>
+    
+    <div class="tier tier-2">
+      <div class="tierhead">
+        <span class="sym" aria-hidden="true">✔</span>
+        <span class="task">StashToBundle</span>
+        <span class="badge tier-2">T2 · 中风险（需显式授权）</span>
+        <span class="desc">stash 只在 reflog 里，gc/reflog expire 后可能永久丢失；归档成 patch 与 ref 才真正安全</span>
+        <span class="count">1 个动作 · 已启用</span>
+      </div>
+      <div class="tierbody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>StashToBundle 的逐仓库动作（before 快照来自计划时刻；长单元格用省略号裁剪，完整值在悬停提示里）</caption>
+            <colgroup>
+              <col class="c-12"><col class="c-12"><col class="c-auto">
+              <col class="c-14"><col class="c-8"><col class="c-8">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">仓库</th>
+                <th scope="col">命令</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">回滚</th>
+                <th scope="col" class="hide-sm">风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">StashToBundle-0004</th>
+                <td class="mono" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash">dirty-stash</td>
+                <td class="mono"><span class="clip" title="git update-ref refs/health-archive/stash-0 f4b250c8fd0edac1773d86b7e48a71a563093e9c &amp;&amp; git stash show -p f4b250c8fd0edac1773d86b7e48a71a563093e9c &gt; &lt;quarantine&gt;/stash-0.patch">git update-ref refs/health-archive/stash-0 f4b250c8fd0edac1773d86b7e48a71a563093e9c &amp;&amp; git stash show -p f4b250c8fd0edac1773d86b7e48a71a563093e9c &gt; &lt;quarantine&gt;/stash-0.patch</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;stashes&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: &quot;WIP on master: f3af0e1 init&quot;, &quot;ref&quot;: &quot;stash@{0}&quot;, &quot;sha&quot;: &quot;f4b250c8fd0edac1773d86b7e48a71a563093e9c&quot;}]}">{&quot;stashes&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: &quot;WIP on master: f3af0e1 init&quot;, &quot;ref&quot;: &quot;stash@{0}&quot;, &quot;sha&quot;: &quot;f4b250c8fd0edac1773d86b7e48a71a563093e9c&quot;}]}</span></td>
+                <td class="hide-sm">可回滚</td>
+                <td class="hide-sm num">12 → 4</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+      </div>
+    </div>
+    
+    <div class="tier tier-2">
+      <div class="tierhead">
+        <span class="sym" aria-hidden="true">✔</span>
+        <span class="task">RedactUrlCredential</span>
+        <span class="badge tier-2">T2 · 中风险（需显式授权）</span>
+        <span class="desc">.git/config 里的内联凭据是明文，任何能读该目录的进程/人都能直接拿走</span>
+        <span class="count">1 个动作 · 已启用</span>
+      </div>
+      <div class="tierbody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>RedactUrlCredential 的逐仓库动作（before 快照来自计划时刻；长单元格用省略号裁剪，完整值在悬停提示里）</caption>
+            <colgroup>
+              <col class="c-12"><col class="c-12"><col class="c-auto">
+              <col class="c-14"><col class="c-8"><col class="c-8">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">仓库</th>
+                <th scope="col">命令</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">回滚</th>
+                <th scope="col" class="hide-sm">风险</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">RedactUrlCredential-0005</th>
+                <td class="mono" title="C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试">中文 仓库&amp;测试</td>
+                <td class="mono"><span class="clip" title="git config --local --replace-all remote.origin.url &#x27;https://example.invalid/repo.git&#x27;">git config --local --replace-all remote.origin.url &#x27;https://example.invalid/repo.git&#x27;</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;keys&quot;: [&quot;remote.origin.url&quot;]}">{&quot;keys&quot;: [&quot;remote.origin.url&quot;]}</span></td>
+                <td class="hide-sm">可回滚</td>
+                <td class="hide-sm num">40 → 15</td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+      </div>
+    </div>
+    
+    
+    
+
+    
+    <h3>被否决的组件（1）</h3>
+    <div class="tablewrap">
+      <table class="data">
+        <caption>这些组件没有进入计划：原因来自 tier 门禁或能力门禁。</caption>
+        <thead><tr><th scope="col">组件</th><th scope="col">否决原因</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" style="text-decoration:line-through">GcUnreachable</td><td>tier T3 未在本次 -Tier T1T2 策略内</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    
+  </div>
+</details>
+
+
+
+<details class="sect" open>
+  <summary>
+    <h2>执行结果与补偿（apply 链路）</h2>
+    <span class="hint">仓库级状态机 · before/after 快照 · 补偿与需人工清单</span>
+    <span class="count">4 个仓库 / 5 个动作</span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    <div class="bannerline"><strong>仅动本地</strong>：未 push、未改工作区；删除件已入隔离区（C:\Users\user\.dsh\skills\runtime\quarantine\20261127-012549，保留 14 天）。</div>
+
+    <div class="chips">
+      <span class="chip c-neutral">仓库<span class="n">4</span></span><span class="chip c-neutral">动作<span class="n">5</span></span><span class="chip c-ok">已提交<span class="n">4</span></span><span class="chip c-ok">无需改动<span class="n">0</span></span><span class="chip c-warn">已补偿<span class="n">0</span></span><span class="chip c-danger">需人工<span class="n">0</span></span><span class="chip c-danger">失败<span class="n">1</span></span><span class="chip c-neutral">锁冲突<span class="n">0</span></span><span class="chip c-danger">漂移<span class="n">0</span></span>
+    </div>
+
+    <dl class="facts">
+      <div><dt>runId</dt><dd>20261127-012549</dd></div>
+      <div><dt>开始</dt><dd>2026-11-27T01:27:05</dd></div>
+      <div><dt>结束</dt><dd>2026-11-27T01:27:15</dd></div>
+      <div><dt>退出码语义</dt><dd>2 · 部分完成</dd></div>
+      <div><dt>熔断</dt><dd>未触发</dd></div>
+      
+      <div><dt>回滚脚本</dt><dd>rollback-20261127-012549.ps1（5 个动作）</dd></div>
+      
+    </dl>
+
+    
+
+    
+    
+    <div class="repocard">
+      <div class="repohead">
+        <span class="rid">branchy</span>
+        <span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span>
+        <span class="note">补偿恢复：无</span>
+        
+      </div>
+      <div class="repobody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>branchy 的动作状态与快照（before → after；长单元格裁剪显示，完整值在悬停提示与 apply-result JSON 里）</caption>
+            <colgroup>
+              <col class="c-14"><col class="c-10"><col class="c-auto"><col class="c-auto"><col class="c-14">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">after</th>
+                <th scope="col">错误 / 人工步骤</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">RemoveMergedBranches-0001<div class="note">RemoveMergedBranches</div></th>
+                <td><span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;feature-no-upstream&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;, &quot;merged-branch&quot;: &quot;288f423a5c0d46d58c762d079ede18c0b4719e13&quot;, &quot;tracked-gone&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;}">{&quot;feature-no-upstream&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;, &quot;merged-branch&quot;: &quot;288f423a5c0d46d58c762d079ede18c0b4719e13&quot;, &quot;tracked-gone&quot;: &quot;def49ba24b515d628106b606bb9f1fce0297eec1&quot;}</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;deleted&quot;: [&quot;feature-no-upstream&quot;, &quot;merged-branch&quot;, &quot;tracked-gone&quot;]}">{&quot;deleted&quot;: [&quot;feature-no-upstream&quot;, &quot;merged-branch&quot;, &quot;tracked-gone&quot;]}</span></td>
+                <td class="mono"><span class="clip" title=" "></span></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+        <p class="note">该仓库的仓库级状态：已提交；可回滚脚本见上方 facts。</p>
+      </div>
+    </div>
+    
+    <div class="repocard">
+      <div class="repohead">
+        <span class="rid">submodule-broken</span>
+        <span class="state b-warn"><span class="sym" aria-hidden="true">↺</span>已补偿</span>
+        <span class="note">补偿恢复：无</span>
+        <span class="err">GIT_FAIL：submodule update 失败：Submodule &#x27;sub&#x27; (https://example.invalid/sub.git) registered for path &#x27;sub&#x27;
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27;. Retry scheduled
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27; a second time, aborting
+</span>
+      </div>
+      <div class="repobody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>submodule-broken 的动作状态与快照（before → after；长单元格裁剪显示，完整值在悬停提示与 apply-result JSON 里）</caption>
+            <colgroup>
+              <col class="c-14"><col class="c-10"><col class="c-auto"><col class="c-auto"><col class="c-14">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">after</th>
+                <th scope="col">错误 / 人工步骤</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">SubmoduleSync-0002<div class="note">SubmoduleSync</div></th>
+                <td><span class="state b-danger"><span class="sym" aria-hidden="true">✕</span>失败</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;submodules&quot;: {&quot;sub&quot;: &quot;1111111111111111111111111111111111111111&quot;}, &quot;uninitialized&quot;: [&quot;sub&quot;], &quot;urlMismatch&quot;: true}">{&quot;submodules&quot;: {&quot;sub&quot;: &quot;1111111111111111111111111111111111111111&quot;}, &quot;uninitialized&quot;: [&quot;sub&quot;], &quot;urlMismatch&quot;: true}</span></td>
+                <td class="mono hide-sm"><span class="clip" title="—">—</span></td>
+                <td class="mono"><span class="clip" title="submodule update 失败：Submodule &#x27;sub&#x27; (https://example.invalid/sub.git) registered for path &#x27;sub&#x27;
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27;. Retry scheduled
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27; a second time, aborting
+ ">submodule update 失败：Submodule &#x27;sub&#x27; (https://example.invalid/sub.git) registered for path &#x27;sub&#x27;
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27;. Retry scheduled
+Cloning into &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27;...
+fatal: unable to access &#x27;https://example.invalid/sub.git/&#x27;: CONNECT tunnel failed, response 502
+fatal: clone of &#x27;https://example.invalid/sub.git&#x27; into submodule path &#x27;C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub&#x27; failed
+Failed to clone &#x27;sub&#x27; a second time, aborting
+</span></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+        <p class="note">该仓库的仓库级状态：已补偿；可回滚脚本见上方 facts。</p>
+      </div>
+    </div>
+    
+    <div class="repocard">
+      <div class="repohead">
+        <span class="rid">dirty-stash</span>
+        <span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span>
+        <span class="note">补偿恢复：无</span>
+        
+      </div>
+      <div class="repobody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>dirty-stash 的动作状态与快照（before → after；长单元格裁剪显示，完整值在悬停提示与 apply-result JSON 里）</caption>
+            <colgroup>
+              <col class="c-14"><col class="c-10"><col class="c-auto"><col class="c-auto"><col class="c-14">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">after</th>
+                <th scope="col">错误 / 人工步骤</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">IndexLockRemove-0003<div class="note">IndexLockRemove</div></th>
+                <td><span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;ageMinutes&quot;: 62.3, &quot;bytes&quot;: 6, &quot;lockPath&quot;: &quot;C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}">{&quot;ageMinutes&quot;: 62.3, &quot;bytes&quot;: 6, &quot;lockPath&quot;: &quot;C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;quarantinedAs&quot;: &quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\IndexLockRemove-0003__index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}">{&quot;quarantinedAs&quot;: &quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\IndexLockRemove-0003__index.lock&quot;, &quot;sha256&quot;: &quot;66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846&quot;}</span></td>
+                <td class="mono"><span class="clip" title=" "></span></td>
+              </tr>
+              
+              <tr>
+                <th scope="row" class="mono">StashToBundle-0004<div class="note">StashToBundle</div></th>
+                <td><span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;stashes&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: &quot;WIP on master: f3af0e1 init&quot;, &quot;ref&quot;: &quot;stash@{0}&quot;, &quot;sha&quot;: &quot;f4b250c8fd0edac1773d86b7e48a71a563093e9c&quot;}]}">{&quot;stashes&quot;: [{&quot;index&quot;: 0, &quot;message&quot;: &quot;WIP on master: f3af0e1 init&quot;, &quot;ref&quot;: &quot;stash@{0}&quot;, &quot;sha&quot;: &quot;f4b250c8fd0edac1773d86b7e48a71a563093e9c&quot;}]}</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;archivedRefs&quot;: [&quot;refs/health-archive/stash-0&quot;], &quot;patchFiles&quot;: [&quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\stash-0.patch&quot;]}">{&quot;archivedRefs&quot;: [&quot;refs/health-archive/stash-0&quot;], &quot;patchFiles&quot;: [&quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\stash-0.patch&quot;]}</span></td>
+                <td class="mono"><span class="clip" title=" "></span></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+        <p class="note">该仓库的仓库级状态：已提交；可回滚脚本见上方 facts。</p>
+      </div>
+    </div>
+    
+    <div class="repocard">
+      <div class="repohead">
+        <span class="rid">中文 仓库&amp;测试</span>
+        <span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span>
+        <span class="note">补偿恢复：无</span>
+        
+      </div>
+      <div class="repobody">
+        
+        <div class="tablewrap">
+          <table class="data fixed">
+            <caption>中文 仓库&amp;测试 的动作状态与快照（before → after；长单元格裁剪显示，完整值在悬停提示与 apply-result JSON 里）</caption>
+            <colgroup>
+              <col class="c-14"><col class="c-10"><col class="c-auto"><col class="c-auto"><col class="c-14">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">动作</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="hide-sm">before</th>
+                <th scope="col" class="hide-sm">after</th>
+                <th scope="col">错误 / 人工步骤</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+              <tr>
+                <th scope="row" class="mono">RedactUrlCredential-0005<div class="note">RedactUrlCredential</div></th>
+                <td><span class="state b-ok"><span class="sym" aria-hidden="true">●</span>已提交</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;keys&quot;: [&quot;remote.origin.url&quot;]}">{&quot;keys&quot;: [&quot;remote.origin.url&quot;]}</span></td>
+                <td class="mono hide-sm"><span class="clip" title="{&quot;backup&quot;: &quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\urlcredential-RedactUrlCredential-0005.backup.json&quot;, &quot;changed&quot;: [&quot;remote.origin.url&quot;], &quot;masked&quot;: [&quot;https://***@example.invalid/repo.git&quot;]}">{&quot;backup&quot;: &quot;C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\urlcredential-RedactUrlCredential-0005.backup.json&quot;, &quot;changed&quot;: [&quot;remote.origin.url&quot;], &quot;masked&quot;: [&quot;https://***@example.invalid/repo.git&quot;]}</span></td>
+                <td class="mono"><span class="clip" title=" "></span></td>
+              </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        
+        
+        <p class="note">该仓库的仓库级状态：已提交；可回滚脚本见上方 facts。</p>
+      </div>
+    </div>
+    
+    
+    
+    
+  </div>
+</details>
+
+
+
+<details class="sect" >
+  <summary>
+    <h2>日志面板</h2>
+    <span class="hint">级别徽标 = 颜色 + 符号 + 文字；Fatal/Error/Warn 默认展开，Info/Debug 默认折叠</span>
+    <span class="count"></span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    
+    
+    <p class="note">共 42 行，本次呈现 42 行（上限 2000）。</p>
+    <p class="note">来源文件：<span class="mono">apply-20261127-012549.log、audit-20261127-012410.log、plan-20261127-012430.log</span></p>
+    <div class="logbox">
+      <span class="chip lv-fatal">Fatal <span class="n">0</span></span> <span class="chip lv-error">Error <span class="n">0</span></span> <span class="chip lv-warn">Warn <span class="n">32</span></span> <span class="chip lv-info">Info <span class="n">10</span></span> <span class="chip lv-debug">Debug <span class="n">0</span></span> 
+      
+      
+      
+      
+      
+      
+      <details class="loggroup lv-warn" open>
+        <summary><span aria-hidden="true">◆</span> Warn <span class="count">32 行</span></summary>
+        <ol class="loglines">
+          
+          <li>
+            <span class="t">2026-11-27T01:25:52+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:54+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:55+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:56+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:57+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:59+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:26:00+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:26:05+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:26:06+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:26:08+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:26:09+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:01+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:02+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:03+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:04+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:05+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:33+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:34+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:36+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:37+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:38+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:40+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（PruneGoneRefs @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:41+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:45+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:47+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:49+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:51+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RemoveMergedBranches @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:40+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:41+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:42+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:43+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:43+08:00</span>
+            <span class="lv-warn" aria-hidden="true">◆</span>
+            <span class="m">Test-CleanupApplicability 异常（RedactUrlCredential @ C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken）：在此对象上找不到属性“Count”。请验证该属性是否存在。</span>
+          </li>
+          
+        </ol>
+      </details>
+      
+      
+      
+      <details class="loggroup lv-info" >
+        <summary><span aria-hidden="true">ℹ</span> Info <span class="count">10 行</span></summary>
+        <ol class="loglines">
+          
+          <li>
+            <span class="t">2026-11-27T01:27:05+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy（1 个动作）</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:06+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy → committed</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:06+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken（1 个动作）</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:14+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken → compensated</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:14+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash（2 个动作）</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:15+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash → committed</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:15+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务开始：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试（1 个动作）</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:27:15+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">仓库事务结束：C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试 → committed</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:24:10+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">RUN_START kind=audit version=2.0.0 pid=4504 ps=7.7.0</span>
+          </li>
+          
+          <li>
+            <span class="t">2026-11-27T01:25:45+08:00</span>
+            <span class="lv-info" aria-hidden="true">ℹ</span>
+            <span class="m">RUN_END exit=0 repos=0 actions=5 elapsed=74.9</span>
+          </li>
+          
+        </ol>
+      </details>
+      
+      
+      
+      
+      
+    </div>
+    
+    
+  </div>
+</details>
+
+
+
+<details class="sect" >
+  <summary>
+    <h2>仓库明细</h2>
+    <span class="hint">按风险分降序；点仓库名展开问题清单（每条问题都带维度号）</span>
+    <span class="count">6 个仓库</span>
+  </summary>
+  <div class="sect-body">
+    
+    <div class="tablewrap">
+      <table class="data">
+        <caption>仓库风险与问题明细；跳过的仓库不参与评分。</caption>
+        <thead>
+          <tr>
+            <th scope="col">仓库</th>
+            <th scope="col">风险</th>
+            <th scope="col" class="num">分数</th>
+            <th scope="col" class="num">问题</th>
+            <th scope="col" class="hide-sm">维度</th>
+            <th scope="col" class="hide-sm">状态</th>
+            <th scope="col" class="num hide-sm">耗时</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>中文 仓库&amp;测试</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\中文 仓库&amp;测试</div>
+                <div class="note">本次实扫 · L1+L2 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-danger" aria-hidden="true">▲</span> <span class="mono">D7 SECRET_IN_WORKTREE</span> — 工作区命中 4 处疑似密钥（值已脱敏）</li><li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li><li><span class="badge b-danger" aria-hidden="true">▲</span> <span class="mono">D18 REMOTE_CREDENTIALS</span> — 远程 URL 含内联凭据（报告中已脱敏）</li><li><span class="badge b-danger" aria-hidden="true">▲</span> <span class="mono">D23 SECRET_IN_CONFIG</span> — 仓库配置命中 1 处凭据（值已脱敏）</li>
+                </ul>
+                
+                
+                <p class="note"><span class="mono">远程 URL 含内联凭据</span> <span class="mono">工作区发现 4 处疑似密钥</span> <span class="mono">仓库配置含凭据/改写</span> </p>
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-danger"><span class="sym" aria-hidden="true">▲</span>高危</span></td>
+            <td class="num">70</td>
+            <td class="num">5</td>
+            <td class="hide-sm mono">L1+L2</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">6,041 ms</td>
+          </tr>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>dirty-stash</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\dirty-stash</div>
+                <div class="note">本次实扫 · L1 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D2 DIRTY_WORKTREE</span> — 工作区有 1 个变更文件（未跟踪 1）</li><li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D24 INDEX_LOCK</span> — 存在 index.lock 残留（可能有中断的 git 操作）</li>
+                </ul>
+                
+                
+                <p class="note"><span class="mono">存在 index.lock 残留</span> </p>
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危</span></td>
+            <td class="num">20</td>
+            <td class="num">4</td>
+            <td class="hide-sm mono">L1</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">2,334 ms</td>
+          </tr>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>submodule-broken</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\submodule-broken</div>
+                <div class="note">本次实扫 · L1 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D2 DIRTY_WORKTREE</span> — 工作区有 2 个变更文件（未跟踪 2）</li><li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D22 SUBMODULE_NOT_INITIALIZED</span> — 1 个子模块未初始化</li>
+                </ul>
+                
+                
+                
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危</span></td>
+            <td class="num">18</td>
+            <td class="num">4</td>
+            <td class="hide-sm mono">L1</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">5,407 ms</td>
+          </tr>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>branchy</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\branchy</div>
+                <div class="note">本次实扫 · L1 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D3 DANGLING_BRANCHES</span> — 1 个分支的上游已消失（gone）</li><li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li>
+                </ul>
+                
+                
+                
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危</span></td>
+            <td class="num">11</td>
+            <td class="num">3</td>
+            <td class="hide-sm mono">L1</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">1,036 ms</td>
+          </tr>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>broken-head</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\broken-head</div>
+                <div class="note">本次实扫 · L1 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D2 DIRTY_WORKTREE</span> — 工作区有 1 个变更文件（未跟踪 1）</li><li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li>
+                </ul>
+                
+                
+                
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危</span></td>
+            <td class="num">10</td>
+            <td class="num">3</td>
+            <td class="hide-sm mono">L1</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">852 ms</td>
+          </tr>
+          
+          <tr>
+            <th scope="row">
+              <details class="sub">
+                <summary>normal</summary>
+                <div class="path">C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\normal</div>
+                <div class="note">本次实扫 · L1 · 正常</div>
+                
+                <ul>
+                  <li><span class="badge b-info" aria-hidden="true">ℹ</span> <span class="mono">D9 MISSING_LICENSE</span> — 根目录缺少 LICENSE</li><li><span class="badge b-warn" aria-hidden="true">◆</span> <span class="mono">D17 CONFIG_LAYER_CONFLICT</span> — 配置分层冲突：core.symlinks</li>
+                </ul>
+                
+                
+                
+                
+                
+              </details>
+            </th>
+            <td><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危</span></td>
+            <td class="num">10</td>
+            <td class="num">2</td>
+            <td class="hide-sm mono">L1</td>
+            <td class="hide-sm"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>正常</span></td>
+            <td class="num hide-sm">2,243 ms</td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+    
+  </div>
+</details>
+
+
+
+<details class="sect" >
+  <summary>
+    <h2>跳过清单</h2>
+    <span class="hint">无权限 / 损坏 / 非 Git 目录；跳过不影响退出码</span>
+    <span class="count">0</span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    <div class="empty">没有跳过项。<div class="why">所有发现的仓库都参与了诊断。</div></div>
+  </div>
+</details>
+
+
+
+<details class="sect" open>
+  <summary>
+    <h2>错误与补救建议</h2>
+    <span class="hint">每条都给出「发生了什么 + 建议动作」（可用性启发式 #9）</span>
+    <span class="count">1</span>
+  </summary>
+  <div class="sect-body">
+    
+    
+    <div class="bannerline" style="border-left-color:var(--warn)">
+      <strong><span aria-hidden="true">◆</span> 环境降级：REMOTE_CHECK_OFF</strong>
+      <div>D19 远程 HEAD 比对默认关闭（-CheckRemoteHead 开启），DefaultBranchDrift=NotChecked</div>
+      <div class="note"><strong>建议：</strong>按上文修好对应能力后重跑；报告本身仍有效。</div>
+    </div>
+    
+    
+    
+  </div>
+</details>
+
+
+</main>
+
+
+<footer class="foot" role="contentinfo">
+  <dl>
+    <dt>模板指纹</dt><dd>c4d1a85dfc62</dd>
+    <dt>退出码</dt><dd>0（ok）</dd>
+    <dt>生成时间</dt><dd>2026-11-27T01:24:18</dd>
+    <dt>脚本版本</dt><dd>2.0.0 · schema 1.0</dd>
+    <dt>交付物</dt><dd>report.html（单文件、离线可开、零外部请求、零 JS）</dd>
+  </dl>
+  <div class="legend">
+    <span><strong>图例：</strong></span>
+    <span class="item"><span class="badge b-danger"><span class="sym" aria-hidden="true">▲</span>高危</span></span><span class="item"><span class="badge b-warn"><span class="sym" aria-hidden="true">◆</span>中危</span></span><span class="item"><span class="badge b-ok"><span class="sym" aria-hidden="true">●</span>低危/通过</span></span><span class="item"><span class="badge b-neutral"><span class="sym" aria-hidden="true">–</span>跳过</span></span><span class="item"><span class="badge b-info"><span class="sym" aria-hidden="true">ℹ</span>信息</span></span>
+  </div>
+  <p class="note">KPI 数字直接取自 report.json，与机器面逐项一致（R-COVER）。</p>
+  <p class="note">美术硬指标：正文对比度 ≥7:1、次级 ≥4.5:1、非文本图形 ≥3:1（WCAG 2.1 SC 1.4.3 / 1.4.11，实测见 tools/contrast-spec.json）。装饰分隔线不受 3:1 约束（SC 1.4.11 只约束承载识别信息的图形）。</p>
+</footer>
+
+
+</body>
+</html>

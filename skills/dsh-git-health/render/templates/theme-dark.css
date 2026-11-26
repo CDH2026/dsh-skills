@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Git 健康诊断 · 深色主题
+   --------------------------------------------------------------------------
+   本文件只做 token 覆盖，不写组件规则（组件规则在 theme-light.css 里用变量）。
+   三条覆盖路径：
+     1. html[data-theme="dark"]        —— 显式标记（CI / 截图脚本用）
+     2. html:has(#theme-dark:checked)  —— 无 JS 主题切换（现代浏览器）
+     3. @media (prefers-color-scheme: dark) —— 跟随系统，且用户未显式选浅色
+   ========================================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:#14181D;
+  --surface:#1D222A;
+  --surface-alt:#272E39;
+  --track:#2B333F;
+  --text:#E9ECEF;
+  --text-2:#B3BBC5;
+  --text-3:#98A1AD;
+  --accent:#7FB3E8;
+  --danger:#FF9A8F;
+  --warn:#F2C14E;
+  --ok:#6ED3A0;
+  --info:#8FBCE8;
+  --skip:#98A1AD;
+  --bg-danger:#3D1D1A;
+  --bg-warn:#3A2E10;
+  --bg-ok:#123325;
+  --bg-info:#1B2C40;
+  --bg-neutral:#272E39;
+  --heat-1:#4E86C6;
+  --heat-2:#9CC7F0;
+  --heat-3:#CBE2F8;
+  --log-bg:#1B2027;
+  --log-fatal:#FF6B66;
+  --log-error:#FF9A8F;
+  --log-warn:#F2C14E;
+  --log-info:#D6DCE4;
+  --log-debug:#8A94A1;
+  --rule:#3A424E;
+  --focus:var(--accent);
+}
+
+html:has(#theme-dark:checked) {
+  color-scheme: dark;
+  --bg:#14181D;
+  --surface:#1D222A;
+  --surface-alt:#272E39;
+  --track:#2B333F;
+  --text:#E9ECEF;
+  --text-2:#B3BBC5;
+  --text-3:#98A1AD;
+  --accent:#7FB3E8;
+  --danger:#FF9A8F;
+  --warn:#F2C14E;
+  --ok:#6ED3A0;
+  --info:#8FBCE8;
+  --skip:#98A1AD;
+  --bg-danger:#3D1D1A;
+  --bg-warn:#3A2E10;
+  --bg-ok:#123325;
+  --bg-info:#1B2C40;
+  --bg-neutral:#272E39;
+  --heat-1:#4E86C6;
+  --heat-2:#9CC7F0;
+  --heat-3:#CBE2F8;
+  --log-bg:#1B2027;
+  --log-fatal:#FF6B66;
+  --log-error:#FF9A8F;
+  --log-warn:#F2C14E;
+  --log-info:#D6DCE4;
+  --log-debug:#8A94A1;
+  --rule:#3A424E;
+  --focus:var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="dark"]):not(:has(#theme-light:checked)):not(:has(#theme-dark:checked)) {
+    color-scheme: dark;
+    --bg:#14181D;
+    --surface:#1D222A;
+    --surface-alt:#272E39;
+    --track:#2B333F;
+    --text:#E9ECEF;
+    --text-2:#B3BBC5;
+    --text-3:#98A1AD;
+    --accent:#7FB3E8;
+    --danger:#FF9A8F;
+    --warn:#F2C14E;
+    --ok:#6ED3A0;
+    --info:#8FBCE8;
+    --skip:#98A1AD;
+    --bg-danger:#3D1D1A;
+    --bg-warn:#3A2E10;
+    --bg-ok:#123325;
+    --bg-info:#1B2C40;
+    --bg-neutral:#272E39;
+    --heat-1:#4E86C6;
+    --heat-2:#9CC7F0;
+    --heat-3:#CBE2F8;
+    --log-bg:#1B2027;
+    --log-fatal:#FF6B66;
+    --log-error:#FF9A8F;
+    --log-warn:#F2C14E;
+    --log-info:#D6DCE4;
+    --log-debug:#8A94A1;
+    --rule:#3A424E;
+    --focus:var(--accent);
+  }
+}

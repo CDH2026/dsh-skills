@@ -75,8 +75,10 @@
     报告输出目录。默认 `.\GitHealthReport`，自动创建时间戳子目录。
 
 .PARAMETER Format
-    报告格式：Json / Html / Both。默认 Json（面向 Agent 的机器可读主产物）。
-    Html 供人类浏览，数据与 JSON 同源；CSV 已移除（旧调用传 -Format Csv 会被拒绝）。
+    报告格式：Json / Html / Both / All。默认 Json（面向 Agent 的机器可读主产物）。
+    Json 产出 report.json（results）+ skipped.json；Html 产出 summary.html；
+    Both 与 All 等价 = Json + Html，保留 All 作为任务书约定的兼容别名。
+    HTML 与 JSON 同源渲染；CSV 已移除（旧调用传 -Format Csv 会被拒绝）。
 
 .PARAMETER NoDefaultExcludes
     关闭内置默认排除目录黑名单（node_modules、AppData、WinSxS、$Recycle.Bin 等）。
@@ -105,6 +107,26 @@
 .PARAMETER NoProgress
     关闭 Write-Progress 进度显示。
 
+.PARAMETER LogDir
+    日志输出目录。默认取脚本同目录下的 logs/（即 skill 包内 logs/）；
+    该目录不可写时自动降级到 %TEMP%\GitHealth\logs\ 并在控制台 WARN 一次。
+
+.PARAMETER LogLevel
+    日志级别阈值：Off / Error / Warn / Info / Debug。默认 Info（Debug 默认沉默）。
+
+.PARAMETER MaxLogMB
+    单个日志文件上限（MB），超出后轮转为 .1 / .2 / .3。默认 20。
+
+.PARAMETER KeepLogs
+    同类日志保留的 run 数，超出删除最旧的。默认 20。
+
+.PARAMETER NoLog
+    完全关闭日志落盘，仅输出到控制台。
+
+.PARAMETER MaxJsonBytes
+    results.json 单文件字节上限，0 表示不限。超出时在 meta 标记 truncated=true
+    并把仓库数组分片到 repos-N.json，绝不静默截断单仓库记录。默认 0。
+
 .PARAMETER LibraryMode
     内部参数：并发调度在 Runspace 中以库模式加载本脚本时使用，不执行主流程。
 
@@ -121,7 +143,7 @@
     .\Git-Repo-Health-Diagnostic.ps1 -Format Json -NoProgress
 
 .NOTES
-    作者：基础设施架构组   版本：1.2.1
+    作者：基础设施架构组   版本：2.0.0
     参考源码：arzzen/git-quick-stats、fboender/multi-git-status、foriequal0/git-trim、
              github/git-sizer、newren/git-filter-repo、gitleaks/gitleaks、git-lfs/git-lfs
 #>
@@ -155,7 +177,24 @@ param(
     [int]$SecretScanFiles = 500,
     [int]$SecretScanHistory = 200,
     [string]$OutDir,
-    [ValidateSet('Json', 'Html', 'Both')][string]$Format = 'Json',
+    [ValidateSet('Json', 'Html', 'Both', 'All')][string]$Format = 'Both',
+    # ---- G1 日志（任务书 4.1 / 4.2 / 4.3）----
+    [string]$LogDir,
+    [string]$LogFile,
+    [switch]$NoLogFile,
+    [switch]$LogVerbose,
+    [switch]$Quiet,
+    [ValidateSet('Off', 'Error', 'Warn', 'Info', 'Debug')][string]$LogLevel = 'Info',
+    [int]$MaxLogMB = 20,
+    [int]$KeepLogs = 20,
+    [switch]$NoLog,
+    # ---- G4 人面渲染（任务书 4.3 / 5.2）----
+    [switch]$Html,
+    [switch]$NoHtml,
+    [switch]$RequireHtml,
+    [string]$Python,
+    # ---- G2 JSON 大对象保护（任务书 5.2）----
+    [long]$MaxJsonBytes = 0,
     [switch]$Cache,
     [switch]$NoCache,
     [switch]$NoProgress,
@@ -173,7 +212,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 # 0. 常量与全局配置
 # ============================================================================
 
-$Script:Version = '1.2.1'
+$Script:Version = '2.0.0'
 
 # Git 可执行文件：优先使用 PATH 中的 git，找不到则回退为字面量 'git'
 $Script:GitExe = 'git'
@@ -338,19 +377,450 @@ function Initialize-GitCapabilities {
 # ============================================================================
 
 # 日志输出。Level: Info / Warn / Error / Debug
+# ============================================================================
+# G1 · 日志子系统
+# ----------------------------------------------------------------------------
+# 设计依据：
+#   * Unix Rule of Repair（"fail noisily"）+ Rule of Silence（"无事可报则沉默"）
+#     —— E. S. Raymond, The Art of Unix Programming, 2003。
+#     分级日志：Error 必响，Debug 默认沉默。
+#   * 落盘位置决策树（任务书 4.1）：-LogDir → 包内 logs/ → 只读时降级 %TEMP%。
+#   * 硬约束：日志目录若在被扫描根之下，必须与 OutDir 一样加入排除前缀，
+#     否则下次扫描会把日志当内容，日志自我繁殖。
+# ============================================================================
+
+# 日志级别权重：数值越大越严重，用于 -LogLevel 阈值过滤。
+$Script:LogLevelRank = @{ 'Debug' = 10; 'Info' = 20; 'Warn' = 30; 'Error' = 40; 'Fatal' = 50; 'Off' = 99 }
+
+# 日志文件的当前状态（每次 run 初始化一次）。$null 表示未启用落盘。
+$Script:LogState = $null
+
+# ============================================================================
+# G5 · runtime 落点（任务书 4.4）
+# ----------------------------------------------------------------------------
+# 默认根 = skill 包内 ./runtime/（logs / reports / quarantine / cache 四个子目录）。
+# 包目录只读或不可写时**整体**降级到 %LOCALAPPDATA% 下的 GitHealth runtime 目录，
+# 并让调用方在 JSON 记 locationDegraded=true —— 降级必须显式可见，不静默。
+# ============================================================================
+# 控制台唯一出口（DB-3 / R-1）：只允许三类行进入 stdout。
+#   Count  —— 计数型摘要行（-Quiet 时也保留）
+#   Banner —— 启动横幅 / 环境信息 / 报告路径（-Quiet 时抑制）
+#   Error  —— 失败提示（永远保留）
+# 逐仓库、逐维度、逐分支、逐动作的明细一律不得经过这里：它们唯一的去处是
+# JSON / *.log，再由 HTML 呈现（R-2 明细下沉）。
+$Script:ConsoleQuiet = $false
+function Write-Console {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Text,
+        [ValidateSet('Count','Banner','Error')][string]$Kind = 'Count',
+        [string]$Color
+    )
+    if ($Kind -eq 'Banner' -and $Script:ConsoleQuiet) { return }
+    if ([string]::IsNullOrEmpty($Text)) { Write-Host ''; return }
+    if ([string]::IsNullOrEmpty($Color)) { Write-Host $Text } else { Write-Host $Text -ForegroundColor $Color }
+}
+
+# 运行日志复制进报告目录（任务书 3.1：audit-<ts>.log 属于机器面文件清单）。
+# 渲染器只读 --report-dir，因此日志必须在报告目录里有落点，HTML 才有日志面板。
+function Copy-RunLogToReportDir {
+    param([Parameter(Mandatory)][string]$ReportDir)
+    if ($null -eq $Script:LogState -or -not $Script:LogState.Enabled) { return }
+    try {
+        $src = [string]$Script:LogState.Path
+        if ([string]::IsNullOrEmpty($src) -or -not (Test-Path -LiteralPath $src)) { return }
+        # 用 runId 而不是时间戳：同一 run 的第二次复制覆盖第一次，避免报告目录里
+        # 出现两份几乎相同的日志，让人面日志面板出现重复行。
+        $dst = Join-Path $ReportDir ("{0}-{1}.log" -f $Script:LogState.Kind, $Script:LogState.RunId)
+        [System.IO.File]::Copy($src, $dst, $true)
+        return $dst
+    } catch { return $null }
+}
+
+function Resolve-GitHealthRuntime {
+    $candidates = New-Object System.Collections.Generic.List[object]
+    # runtime 根必须是 skill 根（不是 scripts/）：开发布局下 = 上一级；
+    # 打包布局下 = 上一级的上一级（scripts/ 是包内一级目录）。
+    $skillRoot = $null
+    try {
+        $parent = Split-Path -Parent $PSScriptRoot
+        if ((Split-Path -Leaf $PSScriptRoot) -eq 'scripts') { $skillRoot = Split-Path -Parent $parent }
+        else { $skillRoot = $parent }
+    } catch { $skillRoot = $null }
+    if (-not [string]::IsNullOrEmpty($skillRoot)) {
+        $candidates.Add([pscustomobject]@{ Dir = (Join-Path $skillRoot 'runtime'); Degraded = $false })
+    }
+    if (-not [string]::IsNullOrEmpty($env:LOCALAPPDATA)) {
+        $candidates.Add([pscustomobject]@{ Dir = (Join-Path (Join-Path $env:LOCALAPPDATA 'GitHealth') 'runtime'); Degraded = $true })
+    }
+
+    $lastReason = '无法解析任何 runtime 候选目录'
+    foreach ($c in $candidates) {
+        try {
+            $sub = @('logs', 'reports', 'quarantine', 'cache')
+            foreach ($name in $sub) {
+                $dir = Join-Path $c.Dir $name
+                if (-not (Test-Path -LiteralPath $dir)) {
+                    $null = New-Item -ItemType Directory -Path $dir -Force -ErrorAction Stop
+                }
+            }
+            $probe = Join-Path $c.Dir ('.write-probe-' + [guid]::NewGuid().ToString('N'))
+            [System.IO.File]::WriteAllText($probe, 'x')
+            Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+            $root = [System.IO.Path]::GetFullPath($c.Dir)
+            return [pscustomobject]@{
+                Root       = $root
+                Logs       = (Join-Path $root 'logs')
+                Reports    = (Join-Path $root 'reports')
+                Quarantine = (Join-Path $root 'quarantine')
+                Cache      = (Join-Path $root 'cache')
+                Degraded   = [bool]$c.Degraded
+                Reason     = $(if ($c.Degraded) { $lastReason } else { $null })
+            }
+        } catch {
+            $lastReason = "runtime 候选不可写：$($_.Exception.Message)"
+        }
+    }
+    return [pscustomobject]@{
+        Root = $null; Logs = $null; Reports = $null; Quarantine = $null; Cache = $null
+        Degraded = $true; Reason = $lastReason
+    }
+}
+
+# 计算可用的日志目录。返回 { Dir; Degraded; Reason }。
+# 决策树：显式 -LogDir → 包内 logs/ → %TEMP%\GitHealth\logs\（降级）。
+function Resolve-LogDirectory {
+    param([string]$RequestedDir)
+
+    # 1. 显式指定：不可写也直接报错，不静默换地方（用户明确要求了位置）
+    if (-not [string]::IsNullOrEmpty($RequestedDir)) {
+        $abs = $null
+        try { $abs = [System.IO.Path]::GetFullPath($RequestedDir) } catch { $abs = $RequestedDir }
+        try {
+            if (-not (Test-Path -LiteralPath $abs)) { $null = New-Item -ItemType Directory -Path $abs -Force -ErrorAction Stop }
+            # 真实写探针：只测 Test-Path 不够，只读目录 Test-Path 仍为真
+            $probe = Join-Path $abs ('.write-probe-' + [guid]::NewGuid().ToString('N'))
+            [System.IO.File]::WriteAllText($probe, 'x')
+            Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+            return [pscustomobject]@{ Dir = $abs; Degraded = $false; Reason = $null }
+        } catch {
+            return [pscustomobject]@{ Dir = $abs; Degraded = $false; Reason = "显式 -LogDir 不可写：$($_.Exception.Message)"; Failed = $true }
+        }
+    }
+
+    # 2. runtime/logs（任务书 4.4 默认落点；包目录只读时整体降级 LOCALAPPDATA）
+    $rt = $Script:Runtime
+    if ($null -eq $rt) { $rt = Resolve-GitHealthRuntime; $Script:Runtime = $rt }
+    if ($null -ne $rt -and -not [string]::IsNullOrEmpty($rt.Logs)) {
+        try {
+            $probe = Join-Path $rt.Logs ('.write-probe-' + [guid]::NewGuid().ToString('N'))
+            [System.IO.File]::WriteAllText($probe, 'x')
+            Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue
+            return [pscustomobject]@{ Dir = [System.IO.Path]::GetFullPath($rt.Logs); Degraded = [bool]$rt.Degraded; Reason = $rt.Reason }
+        } catch {
+            $reason = "runtime/logs 不可写：$($_.Exception.Message)"
+        }
+    } else {
+        $reason = $(if ($null -ne $rt) { [string]$rt.Reason } else { '无法解析 runtime 目录' })
+    }
+
+    # 3. 最后兜底：TEMP 下的 GitHealth/logs
+    $tempDir = Join-Path (Join-Path $env:TEMP 'GitHealth') 'logs'
+    try {
+        if (-not (Test-Path -LiteralPath $tempDir)) { $null = New-Item -ItemType Directory -Path $tempDir -Force -ErrorAction Stop }
+        return [pscustomobject]@{ Dir = [System.IO.Path]::GetFullPath($tempDir); Degraded = $true; Reason = $reason }
+    } catch {
+        # 连 TEMP 都写不了：放弃落盘，仅控制台
+        return [pscustomobject]@{ Dir = $null; Degraded = $true; Reason = "$reason；TEMP 亦不可写：$($_.Exception.Message)" }
+    }
+}
+
+# 初始化本次 run 的日志状态。$Kind = 'audit'（诊断）| 'apply'（清理）| 'plan'（计划）
+function Initialize-Logging {
+    param(
+        [ValidateSet('audit','apply','plan')][string]$Kind = 'audit',
+        [string]$LogDir,
+        [string]$LogFile,
+        [switch]$NoLogFile,
+        [switch]$LogVerbose,
+        [ValidateSet('Off','Error','Warn','Info','Debug')][string]$LogLevel = 'Info',
+        [int]$MaxLogMB = 20,
+        [int]$KeepLogs = 20,
+        [switch]$NoLog
+    )
+
+    $verboseFile = ([bool]$LogVerbose -or $LogLevel -eq 'Debug')
+    $fileRank = [int]$Script:LogLevelRank[$LogLevel]
+    if ($verboseFile -and $fileRank -gt 10) { $fileRank = 10 }
+
+    $Script:LogState = [pscustomobject]@{
+        Enabled     = $false
+        Disabled    = $false
+        Dir         = $null
+        Path        = $null
+        ErrorPath   = $null
+        Kind        = $Kind
+        Level       = $LogLevel
+        LevelRank   = $fileRank
+        LogVerbose  = $verboseFile
+        MaxBytes    = [long]$MaxLogMB * 1MB
+        KeepLogs    = $KeepLogs
+        Degraded    = $false
+        Written     = 0
+        FatalCount  = 0
+        ErrorCount  = 0
+        WarnCount   = 0
+        InfoCount   = 0
+        DebugCount  = 0
+        RunId       = (Get-Date).ToString('yyyyMMdd-HHmmss')
+        Mutex       = New-Object System.Object
+    }
+
+    # -NoLogFile / -NoLog：显式关闭落盘。不是错误，HTML 日志面板会显示"日志未落盘"。
+    if ($NoLog -or $NoLogFile -or $LogLevel -eq 'Off') {
+        $Script:LogState.Disabled = $true
+        return $Script:LogState
+    }
+
+    # -LogFile：显式文件路径，非空则必定落盘；父目录不可写即失败（不静默换地方）。
+    if (-not [string]::IsNullOrEmpty($LogFile)) {
+        $absFile = $null
+        try { $absFile = [System.IO.Path]::GetFullPath($LogFile) } catch { $absFile = $LogFile }
+        $parent = Split-Path -Parent $absFile
+        $res = Resolve-LogDirectory -RequestedDir $parent
+        if ($null -eq $res.Dir -or [bool]$res.Failed) {
+            Write-Warning "[G1] -LogFile 不可写，日志无法落盘：$($res.Reason)"
+            $Script:LogState.Disabled = $true
+            return $Script:LogState
+        }
+        $Script:LogState.Dir = $res.Dir
+        $Script:LogState.Path = $absFile
+        $Script:LogState.ErrorPath = Join-Path $res.Dir 'error-latest.log'
+        $Script:LogState.Enabled = $true
+        $Script:LogState.Degraded = [bool]$res.Degraded
+    } else {
+        $res = Resolve-LogDirectory -RequestedDir $LogDir
+        if ($null -eq $res.Dir) {
+            # 完全无法落盘：控制台 WARN 一次（Rule of Repair：失败要响）
+            Write-Warning "[G1] 日志无法落盘，仅输出到控制台：$($res.Reason)"
+            $Script:LogState.Disabled = $true
+            return $Script:LogState
+        }
+        $stamp = $Script:LogState.RunId
+        $prefix = $Kind
+        $name = "$prefix-$stamp-p$PID.log"
+        $Script:LogState.Dir = $res.Dir
+        $Script:LogState.Path = Join-Path $res.Dir $name
+        $Script:LogState.ErrorPath = Join-Path $res.Dir 'error-latest.log'
+        $Script:LogState.Enabled = $true
+        $Script:LogState.Degraded = [bool]$res.Degraded
+    }
+
+    # 降级必须在控制台响一次，并写入首行日志说明原因
+    if ($res.Degraded) {
+        Write-Warning "[G1] skill 包内 runtime/logs 不可写，已降级到 $($res.Dir)（原因：$($res.Reason)）"
+        Write-Log -Message "日志降级：$($res.Reason)；实际目录 $($res.Dir)" -Level 'Warn' -Scope 'export'
+    }
+
+    # 轮转：保留最近 $KeepLogs 个 run 的同类日志
+    try {
+        $old = @(Get-ChildItem -LiteralPath $res.Dir -Filter "$prefix-*.log" -File -ErrorAction SilentlyContinue |
+                 Sort-Object -Property LastWriteTimeUtc -Descending)
+        if ($old.Count -ge $KeepLogs) {
+            foreach ($f in ($old | Select-Object -Skip ([Math]::Max(0, $KeepLogs - 1)))) {
+                try { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue } catch { }
+            }
+        }
+    } catch { }
+
+    # 立刻写 RUN_START：即使后续一次 Write-Log 都不发生（干净机器、无告警），
+    # 日志文件也必须存在且非空，否则调用方无法区分"没日志"与"没跑过"。
+    Write-Log -Message ("RUN_START kind={0} version={1} pid={2} ps={3}" -f $Kind, $Script:Version, $PID, $PSVersionTable.PSVersion.ToString()) -Level 'Info' -Scope 'export'
+
+    return $Script:LogState
+}
+
+# 追加写一行日志。独占打开失败按 3 次短退避重试（多进程并发写同一目录）。
+function Write-LogFileLine {
+    param([string]$Path, [string]$Line)
+    $bytes = [System.Text.Encoding]::UTF8.GetBytes($Line + "`r`n")
+    for ($attempt = 0; $attempt -lt 3; $attempt++) {
+        try {
+            $fs = [System.IO.File]::Open($Path, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)
+            try { $fs.Write($bytes, 0, $bytes.Length); $fs.Flush() } finally { $fs.Dispose() }
+            return $true
+        } catch {
+            if ($attempt -lt 2) { Start-Sleep -Milliseconds (50 * [Math]::Pow(4, $attempt)) }
+        }
+    }
+    return $false
+}
+
+# 按 -MaxLogMB 轮转：超出则当前文件改名 .1/.2/...（保留最近 3 个）
+function Invoke-LogRotation {
+    param([string]$Path, [long]$MaxBytes)
+    if ($MaxBytes -le 0) { return }
+    try {
+        $fi = [System.IO.FileInfo]::new($Path)
+        if (-not $fi.Exists -or $fi.Length -lt $MaxBytes) { return }
+        for ($i = 3; $i -ge 1; $i--) {
+            $src = if ($i -eq 1) { $Path } else { "$Path.$($i - 1)" }
+            $dst = "$Path.$i"
+            if (Test-Path -LiteralPath $src) {
+                if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force -ErrorAction SilentlyContinue }
+                Move-Item -LiteralPath $src -Destination $dst -Force -ErrorAction SilentlyContinue
+            }
+        }
+    } catch { }
+}
+
+# 日志分级输出：控制台 + 落盘。文件写入前一律脱敏（禁止 ≥16 字符疑似密钥明文）。
+# 日志分级路由（任务书 4.2 的 sink 路由表，实现必须完全照抄这张表）：
+#   Level   | 控制台                    | *.log            | HTML 日志面板 | summary 计数
+#   Fatal   | 是（stderr，红）          | 是               | 是，默认展开   | 是
+#   Error   | 是（stderr）              | 是               | 是，默认展开   | 是
+#   Warn    | 否（仅计数）              | 是               | 是，默认展开   | 是
+#   Info    | 否                        | 是               | 是，默认折叠   | 否
+#   Debug   | 否（仅 -Verbose 透传）    | 是（-LogVerbose） | 是，默认折叠   | 否
+#
+# 控制台错误用 $Host.UI.WriteErrorLine 而不是 Write-Error：后者在 pwsh 里会把一条
+# 错误渲染成 6 行调用栈（含脚本行号与源码片段），直接违反 R-1 的"控制台只允许摘要行"。
 function Write-Log {
     param(
         [Parameter(Mandatory)][string]$Message,
-        [ValidateSet('Info','Warn','Error','Debug')][string]$Level = 'Info'
+        [ValidateSet('Fatal','Error','Warn','Info','Debug')][string]$Level = 'Info',
+        [string]$Scope = 'diag'
     )
-    $ts = (Get-Date).ToString('HH:mm:ss')
-    $line = "[$ts][$Level] $Message"
-    switch ($Level) {
-        'Warn'  { Write-Warning $line }
-        'Error' { Write-Warning "[ERROR] $Message" }
-        'Debug' { if ($script:Config -and $script:Config.Debug) { Write-Verbose $line } }
-        default { Write-Host $line }
+
+    $state = $Script:LogState
+    $rank = 20
+    if ($Script:LogLevelRank.ContainsKey($Level)) { $rank = [int]$Script:LogLevelRank[$Level] }
+
+    # ---- 快速分流：先判"这条日志到底会不会被任何 sink 接收" ----
+    # 顺序纪律（性能）：脱敏是两轮正则 + 一次 entropy 判断，在 200 仓库的热路径上
+    # 每条日志都跑一次会直接吃掉性能预算。因此先算目的地，只有真要输出才脱敏。
+    $toConsole = ($Level -eq 'Fatal' -or $Level -eq 'Error')
+    if ($Level -eq 'Debug' -and [bool]$VerbosePreference -ne $false -and $VerbosePreference -ne 'SilentlyContinue') { $toConsole = $true }
+    $toFile = $false
+    if ($null -ne $state -and $state.Enabled) {
+        if ($Level -ne 'Debug' -or $state.LogVerbose) {
+            if ($rank -ge $state.LevelRank) { $toFile = $true }
+        }
     }
+    if (-not $toConsole -and -not $toFile -and $null -eq $state) { return }
+
+    # ---- 计数（不进日志正文，只累计；与 -Quiet 无关）----
+    if ($null -ne $state) {
+        switch ($Level) {
+            'Fatal' { $state.FatalCount = [int]$state.FatalCount + 1; $state.ErrorCount = [int]$state.ErrorCount + 1 }
+            'Error' { $state.ErrorCount = [int]$state.ErrorCount + 1 }
+            'Warn'  { $state.WarnCount = [int]$state.WarnCount + 1 }
+            'Info'  { $state.InfoCount = [int]$state.InfoCount + 1 }
+            'Debug' { $state.DebugCount = [int]$state.DebugCount + 1 }
+        }
+    }
+
+    # ---- 只在确有必要时脱敏（写入任何 sink 之前，仍然保证不漏）----
+    $safe = $Message
+    if ($toConsole -or $toFile) {
+        try { $safe = Protect-UrlCredential -Url $safe } catch { }
+        try { $safe = ConvertTo-MaskedText -Text $safe } catch { }
+    }
+
+    # ---- sink 1：控制台（Warn/Info 不上屏；Debug 只透传 -Verbose）----
+    switch ($Level) {
+        'Fatal' { try { $Host.UI.WriteErrorLine("[FATAL] $safe") } catch { Write-Host "[FATAL] $safe" } }
+        'Error' { try { $Host.UI.WriteErrorLine("[ERROR] $safe") } catch { Write-Host "[ERROR] $safe" } }
+        'Debug' { if ($toConsole) { Write-Verbose "[Debug][$Scope] $safe" } }
+        default { }
+    }
+
+    if (-not $toFile) { return }
+
+    # ---- sink 2：日志文件（Warn/Info 恒写；Debug 仅 -LogVerbose）----
+    $iso = (Get-Date).ToString('yyyy-MM-ddTHH:mm:sszzz')
+    $fileLine = "$iso [$Level] [$Scope] $safe"
+
+    [System.Threading.Monitor]::Enter($state.Mutex)
+    try {
+        Invoke-LogRotation -Path $state.Path -MaxBytes $state.MaxBytes
+        if (Write-LogFileLine -Path $state.Path -Line $fileLine) { $state.Written = [int]$state.Written + 1 }
+        if ($Level -eq 'Fatal' -or $Level -eq 'Error') {
+            if (Write-LogFileLine -Path $state.ErrorPath -Line $fileLine) { }
+        }
+    } finally {
+        [System.Threading.Monitor]::Exit($state.Mutex)
+    }
+}
+
+# ============================================================================
+# G4 · 人面渲染桥（任务书第 5 节）
+# ----------------------------------------------------------------------------
+# dot-source 只注册函数，不执行；真正启动解释器的唯一位置是 Invoke-HtmlReport。
+# 渲染器缺失时退化为一个返回 script-missing 的桩函数，保证审计/清理逻辑不受影响。
+# ============================================================================
+# 渲染桥路径：兼容两种布局
+#   开发布局：<root>/Git-Repo-Health-Diagnostic.ps1 + <root>/render/
+#   打包布局：<skill>/scripts/Git-Repo-Health-Diagnostic.ps1 + <skill>/render/
+$script:RenderBridgePath = $null
+foreach ($cand in @(
+    (Join-Path (Join-Path $PSScriptRoot 'render') 'Invoke-HtmlReport.ps1'),
+    (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'render') 'Invoke-HtmlReport.ps1')
+)) {
+    if (Test-Path -LiteralPath $cand -PathType Leaf) { $script:RenderBridgePath = $cand; break }
+}
+if ($null -eq $script:RenderBridgePath) {
+    $script:RenderBridgePath = Join-Path (Join-Path $PSScriptRoot 'render') 'Invoke-HtmlReport.ps1'
+}
+if (Test-Path -LiteralPath $script:RenderBridgePath -PathType Leaf) {
+    . $script:RenderBridgePath
+} else {
+    function Invoke-HtmlReport {
+        param(
+            [Parameter(Mandatory)][string]$ReportDir,
+            [switch]$RequireHtml,
+            [string]$Python,
+            [switch]$LogVerbose,
+            [int]$TimeoutSec = 60
+        )
+        return [pscustomobject]@{
+            Status = 'skipped'; Reason = 'script-missing'
+            ReasonDetail = "渲染桥缺失：$script:RenderBridgePath"
+            Interpreter = $null; Version = $null; Engine = $null
+            DurationMs = $null; Fingerprint = $null; Path = $null
+        }
+    }
+}
+
+# 从任意文本中抹掉 ≥16 字符的疑似密钥（日志 / 报告共用的最后一道闸）。
+# 与 Protect-SecretValue 的区别：后者用于已知密钥值，本函数用于**整段自由文本**。
+function ConvertTo-MaskedText {
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return $Text }
+    $result = $Text
+    foreach ($rule in @($Script:SecretRules) + @($Script:SecretFileRules)) {
+        try {
+            $re = Get-SecretRuleRegex -Rule $rule -FileMode
+            $evaluator = [System.Text.RegularExpressions.MatchEvaluator]{
+                param($m)
+                $v = $m.Value
+                if ($v.Length -le 10) { return '******' }
+                return $v.Substring(0, 4) + '***' + $v.Substring($v.Length - 4)
+            }
+            $result = $re.Replace($result, $evaluator)
+        } catch { }
+    }
+    return $result
+}
+
+# run 结束写一行摘要，供 agent 一眼判成（任务书 4.2）。
+function Write-LogRunEnd {
+    param(
+        [int]$ExitCode,
+        [int]$Repos = 0,
+        [int]$Skipped = 0,
+        [double]$ElapsedSec = 0
+    )
+    Write-Log -Message ("RUN_END exit={0} repos={1} skipped={2} elapsed={3}" -f $ExitCode, $Repos, $Skipped, [Math]::Round($ElapsedSec, 1)) -Level 'Info' -Scope 'export'
 }
 
 # 计算字符串的香农信息熵（仅统计字母数字字符），用于敏感信息误报抑制。
@@ -994,6 +1464,18 @@ function Get-GitReposFromRoot {
 
         foreach ($entry in $entries) {
             $name = [System.IO.Path]::GetFileName($entry)
+
+            # G1 红线：路径前缀排除（logs/、quarantine/、report/）。
+            # 发现阶段就剪枝，而不是只在事后过滤仓库列表 —— 否则日志目录
+            # 仍会被当作普通目录遍历，并出现在"已扫描目录"集合里。
+            if ($Config.ExcludePrefixes -and @($Config.ExcludePrefixes).Count -gt 0) {
+                $hitPrefix = $false
+                foreach ($pfx in $Config.ExcludePrefixes) {
+                    if ([string]::IsNullOrEmpty([string]$pfx)) { continue }
+                    if ($entry.StartsWith([string]$pfx, [System.StringComparison]::OrdinalIgnoreCase)) { $hitPrefix = $true; break }
+                }
+                if ($hitPrefix) { continue }
+            }
 
             # 优先识别 .git（目录或文件），再做排除判断，避免 .git 在 ExcludeDir 中时漏仓
             if ($name -eq '.git') {
@@ -2757,6 +3239,36 @@ $Script:DimensionTable = @(
     @{ Id = 'D24'; Name = 'index.lock 残留';         Phase = 'L1';    Fields = @('IndexLockPresent') }
 )
 
+# 维度语义图例：每个维度"什么情况判为异常"（供 dimensionLegend 输出，HTML 图例同源）。
+# 这张表是维度语义的单一来源：agent 读 results.json 的 dimensionLegend 即可，
+# 不必回去读脚本源码；HTML 的维度表也从这里取 badWhen 文案。
+$Script:DimensionBadWhen = @{
+    'D1'  = '超过 StaleDays 天无提交 → Stale；超过 ZombieDays 天 → Zombie'
+    'D2'  = '工作区有未提交改动（Dirty）或有 stash 堆积'
+    'D3'  = '存在上游已删除（gone）的分支，或已合并进默认分支却未删除的分支'
+    'D4'  = '本地与上游分叉（Diverged）、落后过多，或分支无上游'
+    'D5'  = 'fsck 报损坏/异常，或对象库体积/垃圾对象过多'
+    'D6'  = '历史中存在超过 LargeBlobMB 的大文件（仅 L2）'
+    'D7'  = '工作区文件中命中敏感信息规则（仅输出脱敏指纹）'
+    'D8'  = '单个文件变更次数异常集中，提示耦合或生成物入库'
+    'D9'  = '缺少 README / LICENSE / .gitignore 等基础卫生文件'
+    'D10' = 'LFS 对象缺失，或子模块存在未初始化/游离'
+    'D11' = 'HEAD 处于游离状态，或存在失效关联工作树'
+    'D12' = '浅克隆或缺对象的部分克隆（promisor），历史不完整'
+    'D13' = '存在 replace-refs 或 grafts，历史被改写'
+    'D14' = '对象库通过 alternates 引用外部路径，仓库不自包含'
+    'D15' = 'reflog 膨胀或 gc 配置会阻止自动回收'
+    'D16' = '存在自定义 hooks 或 hooksPath 指向异常'
+    'D17' = '多层 git config 之间同键冲突'
+    'D18' = '远程 URL 内联凭据，或远程配置异常'
+    'D19' = '远程默认分支与本地默认分支漂移（需 -CheckRemoteHead）'
+    'D20' = '标签数量异常或存在轻量标签混用'
+    'D21' = 'LFS 指针文件内容损坏或对象未上传（仅 L2）'
+    'D22' = '子模块未初始化或指向的 commit 漂移'
+    'D23' = '.git/config 中存放凭据或改写配置'
+    'D24' = '存在 .git/index.lock 残留，提示上次 git 操作非正常结束'
+}
+
 # 单字段类型归一（内联在 ConvertTo-ReportRecord 里，避免每仓库 90+ 次函数调用）。
 # 数组字段用哈希表做 O(1) 判定，避免 -contains 的线性扫描。
 $Script:ArrayFieldSet = @{}
@@ -2936,12 +3448,23 @@ function ConvertTo-ReportRecord {
 
     $dimsRun = [string]$fields['DimensionsRun']
     $dims = [ordered]@{}
+    $dimsRunIds = New-Object System.Collections.Generic.List[string]
     foreach ($d in $Script:DimensionTable) {
         $ran = $true
         if ($d.Phase -eq 'L2') { $ran = ($dimsRun -match 'L2') }
         elseif ($d.Phase -eq 'L1+L2') { $ran = $true }
+        if ($ran) { $dimsRunIds.Add([string]$d.Id) }
+
         $dimFields = [ordered]@{}
-        foreach ($f in $d.Fields) { if ($fields.Contains($f)) { $dimFields[$f] = $fields[$f] } }
+        foreach ($f in $d.Fields) {
+            if (-not $fields.Contains($f)) { continue }
+            # 三态：维度未运行 → 字段为 null，绝不暴露默认占位值。
+            # 否则 "0 / false / []" 与"已检查且正常"无法区分（会被误判为健康）。
+            if (-not $ran) { $dimFields[$f] = $null }
+            else { $dimFields[$f] = $fields[$f] }
+            # 顶层 fields 同步：保持扁平字段与维度视图一致，避免两处结论打架
+            if (-not $ran) { $fields[$f] = $null }
+        }
         $dimIssues = @($issues | Where-Object { [string]$_['dimension'] -eq $d.Id })
         $dims[$d.Id] = [ordered]@{
             id = $d.Id; name = $d.Name; phase = $d.Phase; ran = [bool]$ran
@@ -2957,6 +3480,7 @@ function ConvertTo-ReportRecord {
         riskLevel      = $fields['RiskLevel']
         riskScore      = $fields['RiskScore']
         dimensionsRun  = $dimsRun
+        dimensionsRunIds = @($dimsRunIds.ToArray())
         status         = $status
         skipped        = [bool]$fields['Skipped']
         skipReason     = $fields['SkipReason']
@@ -3044,178 +3568,117 @@ function Get-ReportModel {
         dimensionCoverage = $dimCoverage
     }
 
+    # dimensionLegend：让 agent 不必读源码就知道每个维度在查什么、什么情况算异常。
+    # 任务书 5.2 明确要求，且与 HTML 的维度图例同源（HTML 从这里取，不另写一份）。
+    $legend = @()
+    foreach ($d in $Script:DimensionTable) {
+        $legend += [ordered]@{
+            id      = [string]$d.Id
+            name    = [string]$d.Name
+            level   = [string]$d.Phase
+            badWhen = [string]$Script:DimensionBadWhen[$d.Id]
+        }
+    }
+
+    # skipped.json：跳过项的独立产物（路径 + 原因 + 异常类型），agent 不必从
+    # repositories 里筛 status=skipped。
+    $skippedList = @()
+    foreach ($r in $records) {
+        if ($r['status'] -eq 'skipped') {
+            $skippedList += [ordered]@{
+                path   = [string]$r['path']
+                reason = [string]$r['skipReason']
+                kind   = [string]$r['repoKind']
+            }
+        }
+    }
+
     return [ordered]@{
         meta         = $Meta
         summary      = $summary
         repositories = @($records.ToArray())
+        dimensionLegend = @($legend)
+        skipped      = @($skippedList)
     }
 }
 
 # JSON 导出：UTF-8 无 BOM（JSON 规范），键序稳定（ordered），深层结构不折叠。
+# -MaxBytes > 0 时超出上限则把 repositories 分片到 repos-N.json，并在 meta
+# 标记 truncated=true；绝不静默截断单仓库记录（任务书 5.2 大对象保护）。
 function Export-JsonReport {
+    param(
+        [Parameter(Mandatory)][System.Collections.IDictionary]$Model,
+        [Parameter(Mandatory)][string]$Path,
+        [long]$MaxBytes = 0
+    )
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    $json = ConvertTo-Json -InputObject $Model -Depth 16
+
+    if ($MaxBytes -gt 0 -and ([System.Text.Encoding]::UTF8.GetByteCount($json)) -gt $MaxBytes) {
+        # 分片：按仓库数对半切，直到每片都低于上限或单仓库一片仍超限（后者只告警不丢数据）
+        $repos = @($Model['repositories'])
+        $dir = Split-Path -Parent $Path
+        $shardIndex = 0
+        $shardMap = @()
+        $chunkSize = [Math]::Max(1, [int][Math]::Ceiling($repos.Count / 2))
+        $offset = 0
+        while ($offset -lt $repos.Count) {
+            $take = [Math]::Min($chunkSize, $repos.Count - $offset)
+            $shardIndex++
+            $shardRepos = @($repos[$offset..($offset + $take - 1)])
+            $shardModel = [ordered]@{ meta = $Model['meta']; summary = $Model['summary']; repositories = $shardRepos }
+            if ($Model.Contains('dimensionLegend')) { $shardModel['dimensionLegend'] = $Model['dimensionLegend'] }
+            $shardPath = Join-Path $dir ("repos-{0}.json" -f $shardIndex)
+            $shardJson = ConvertTo-Json -InputObject $shardModel -Depth 16
+            [System.IO.File]::WriteAllText($shardPath, $shardJson, $enc)
+            $shardMap += [ordered]@{
+                file  = [System.IO.Path]::GetFileName($shardPath)
+                count = $take
+                bytes = [System.Text.Encoding]::UTF8.GetByteCount($shardJson)
+            }
+            $offset += $take
+            if ($shardIndex -ge 50) { break }
+        }
+        # 主文件只留 meta + summary + 分片索引，避免重复存两份全量
+        $Model['meta']['truncated'] = $true
+        $Model['meta']['jsonShards'] = @($shardMap)
+        $Model['repositories'] = @()
+        $json = ConvertTo-Json -InputObject $Model -Depth 16
+        [System.IO.File]::WriteAllText($Path, $json, $enc)
+        Write-Log -Message ("results.json 超过 MaxJsonBytes=$MaxBytes，已分片为 $($shardMap.Count) 个 repos-N.json（meta.truncated=true）") -Level 'Warn' -Scope 'export'
+        return
+    }
+
+    [System.IO.File]::WriteAllText($Path, $json, $enc)
+}
+
+# skipped.json：跳过项独立产物，避免 agent 为拿几条跳过原因而加载整个 results。
+function Export-SkippedJson {
     param(
         [Parameter(Mandatory)][System.Collections.IDictionary]$Model,
         [Parameter(Mandatory)][string]$Path
     )
-    $json = ConvertTo-Json -InputObject $Model -Depth 16
+    $payload = [ordered]@{
+        schemaVersion = $Script:SchemaVersion
+        generatedAt   = [string]$Model['meta']['generatedAt']
+        scriptVersion = [string]$Model['meta']['scriptVersion']
+        total         = @($Model['skipped']).Count
+        skipped       = @($Model['skipped'])
+    }
+    $json = ConvertTo-Json -InputObject $payload -Depth 8
     [System.IO.File]::WriteAllText($Path, $json, (New-Object System.Text.UTF8Encoding($false)))
 }
 
+# 说明：HTML 渲染已迁移到 render/ 子系统的 Python 渲染器（任务书 DB-5/DB-6）。
+# 这里只保留一个显式失败桩：任何试图从 PowerShell 侧拼 HTML 的旧调用都会得到
+# 明确错误，而不是悄悄产出一份"和模板不一致"的第二版报告（S-2 无旁路）。
 function Export-HtmlReport {
     param(
         [Parameter(Mandatory)][System.Collections.IDictionary]$Model,
         [Parameter(Mandatory)][string]$Path
     )
-    $esc = { param($v) if ($null -eq $v -or "$v" -eq '') { '-' } else { ConvertTo-HtmlEscape -Text ([string]$v) } }
-    $fld = {
-        param($r, $k)
-        $f = $r['fields']
-        if ($null -ne $f -and $f.Contains($k)) { return $f[$k] }
-        return $null
-    }
-    $meta = $Model['meta']
-    $summary = $Model['summary']
-    $rows = @($Model['repositories'])
-    $total = [int]$summary['total']
-    $risk = $summary['riskCounts']
-    $high = @($rows | Where-Object { [string]$_['riskLevel'] -eq 'High' })
-
-    $sb = New-Object System.Text.StringBuilder
-    [void]$sb.AppendLine('<!DOCTYPE html>')
-    [void]$sb.AppendLine('<html lang="zh-CN"><head><meta charset="utf-8">')
-    [void]$sb.AppendLine('<meta name="viewport" content="width=device-width, initial-scale=1">')
-    [void]$sb.AppendLine('<title>Git 仓库健康诊断报告</title>')
-    [void]$sb.AppendLine(@'
-<style>
-  :root { color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; margin: 0; padding: 24px; background: #f5f6f8; color: #1f2430; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 28px 0 10px; border-left: 4px solid #3b6ef5; padding-left: 8px; }
-  .meta { color: #6b7280; font-size: 13px; margin-bottom: 18px; line-height: 1.7; }
-  .cards { display: flex; flex-wrap: wrap; gap: 12px; }
-  .card { background: #fff; border-radius: 10px; padding: 14px 18px; min-width: 130px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card .n { font-size: 26px; font-weight: 700; }
-  .card .l { font-size: 12px; color: #6b7280; margin-top: 2px; }
-  .h .n { color: #d92d20; } .m .n { color: #f79009; } .lw .n { color: #12b76a; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 13px; }
-  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eef0f3; vertical-align: top; }
-  th { background: #f0f3f9; font-weight: 600; white-space: nowrap; }
-  tr:last-child td { border-bottom: none; }
-  td.mono { font-family: Consolas, monospace; font-size: 12px; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-  .p-high { background: #fef3f2; color: #b42318; } .p-medium { background: #fffaeb; color: #b54708; } .p-low { background: #ecfdf3; color: #027a48; } .p-unknown { background: #f2f4f7; color: #475467; }
-  .bar { height: 10px; border-radius: 5px; background: #e5e7eb; overflow: hidden; display: flex; margin-top: 6px; }
-  .bar span { display: block; height: 100%; }
-  .warn { color: #b54708; }
-</style>
-'@)
-    [void]$sb.AppendLine('</head><body>')
-    [void]$sb.AppendLine('<h1>Git 仓库全局深度健康诊断报告</h1>')
-
-    $genAt = [string]$meta['generatedAt']
-    $roots = (@($meta['roots']) -join ', ')
-    $concurrency = [string]$meta['concurrency']
-    $elapsed = [string]$meta['elapsedSec']
-    $ver = [string]$meta['scriptVersion']
-    $dimsRun = [string]$meta['dimensionsRun']
-    $truncNote = ''
-    $discovery = $meta['discovery']
-    if ($null -ne $discovery -and [bool]$discovery['truncated']) {
-        $truncNote = ' ｜ <span class="warn">发现阶段达到 MaxScanDirs 上限，报告不完整</span>'
-    }
-    [void]$sb.AppendLine("<div class=""meta"">生成时间：$(& $esc $genAt) ｜ 扫描根：$(& $esc $roots) ｜ 并发：$(& $esc $concurrency) ｜ 耗时：$(& $esc $elapsed)s ｜ 维度：$(& $esc $dimsRun) ｜ 版本：$(& $esc $ver)$truncNote</div>")
-
-    $degs = @($meta['degradations'])
-    if ($degs.Count -gt 0) {
-        [void]$sb.AppendLine('<div class="meta warn">降级项：' + ((@($degs | ForEach-Object { [string]$_['detail'] })) -join '；') + '</div>')
-    }
-
-    [void]$sb.AppendLine('<div class="cards">')
-    [void]$sb.AppendLine("<div class=""card""><div class=""n"">$total</div><div class=""l"">仓库总数</div></div>")
-    [void]$sb.AppendLine("<div class=""card h""><div class=""n"">$([int]$risk['High'])</div><div class=""l"">高风险</div></div>")
-    [void]$sb.AppendLine("<div class=""card m""><div class=""n"">$([int]$risk['Medium'])</div><div class=""l"">中风险</div></div>")
-    [void]$sb.AppendLine("<div class=""card lw""><div class=""n"">$([int]$risk['Low'])</div><div class=""l"">低风险</div></div>")
-    [void]$sb.AppendLine("<div class=""card""><div class=""n"">$([int]$summary['skipped'])</div><div class=""l"">跳过</div></div>")
-    [void]$sb.AppendLine("<div class=""card""><div class=""n"">$([int]$summary['failedCount'])</div><div class=""l"">部分失败</div></div>")
-    [void]$sb.AppendLine("<div class=""card""><div class=""n"">$([int]$summary['fromCache'])</div><div class=""l"">缓存命中</div></div>")
-    [void]$sb.AppendLine("<div class=""card""><div class=""n"">$(& $esc $summary['avgRiskScore'])</div><div class=""l"">平均风险分</div></div>")
-    [void]$sb.AppendLine('</div>')
-
-    $pct = { param($c) if ($total -gt 0) { [Math]::Round(100.0 * $c / $total, 1) } else { 0 } }
-    [void]$sb.AppendLine('<div class="bar">')
-    [void]$sb.AppendLine("<span style=""width:$(& $pct ([int]$risk['High']))%;background:#d92d20""></span>")
-    [void]$sb.AppendLine("<span style=""width:$(& $pct ([int]$risk['Medium']))%;background:#f79009""></span>")
-    [void]$sb.AppendLine("<span style=""width:$(& $pct ([int]$risk['Low']))%;background:#12b76a""></span>")
-    [void]$sb.AppendLine('</div>')
-
-    # 每维度汇总（与 JSON summary.dimensionCoverage 同源）
-    [void]$sb.AppendLine('<h2>维度覆盖与命中汇总</h2>')
-    [void]$sb.AppendLine('<table><thead><tr><th>维度</th><th>名称</th><th>阶段</th><th>已覆盖仓库</th><th>命中问题</th><th>命中率</th></tr></thead><tbody>')
-    foreach ($d in @($summary['dimensionCoverage'])) {
-        [void]$sb.AppendLine("<tr><td>$(& $esc $d['id'])</td><td>$(& $esc $d['name'])</td><td>$(& $esc $d['phase'])</td><td>$([int]$d['covered'])</td><td>$([int]$d['hits'])</td><td>$(& $esc $d['hitRatePct'])%</td></tr>")
-    }
-    [void]$sb.AppendLine('</tbody></table>')
-
-    # 高风险明细
-    [void]$sb.AppendLine('<h2>高风险仓库明细</h2>')
-    if ($high.Count -eq 0) {
-        [void]$sb.AppendLine('<p>无高风险仓库。</p>')
-    } else {
-        [void]$sb.AppendLine('<table><thead><tr><th>风险分</th><th>仓库路径</th><th>类型</th><th>活跃度</th><th>脏状态</th><th>同步</th><th>敏感信息</th><th>问题</th></tr></thead><tbody>')
-        $sortedHigh = @($high | Sort-Object -Property @{ Expression = { [double]$_['riskScore'] } } -Descending)
-        foreach ($h in $sortedHigh) {
-            $pill = "<span class=""pill p-high"">$(& $esc $h['riskScore'])</span>"
-            $issueText = (@($h['issues'] | ForEach-Object { [string]$_['message'] })) -join '；'
-            $cells = @(
-                "<td class=""mono"">$(& $esc $h['path'])</td>",
-                "<td>$(& $esc $h['repoKind'])</td>",
-                "<td>$(& $esc (& $fld $h 'ActivityStatus'))</td>",
-                "<td>$(& $esc (& $fld $h 'DirtyStatus'))</td>",
-                "<td>$(& $esc (& $fld $h 'SyncStatus'))</td>",
-                "<td>$(& $esc (& $fld $h 'SecretFindingCount'))</td>",
-                "<td>$(& $esc $issueText)</td>"
-            )
-            [void]$sb.AppendLine("<tr><td>$pill</td>$($cells -join '')</tr>")
-        }
-        [void]$sb.AppendLine('</tbody></table>')
-    }
-
-    # 全量仓库概览
-    [void]$sb.AppendLine('<h2>全量仓库概览（按风险分降序，最多 300 行）</h2>')
-    $show = @($rows | Sort-Object -Property @{ Expression = { [double]$_['riskScore'] } } -Descending | Select-Object -First 300)
-    [void]$sb.AppendLine('<table><thead><tr><th>风险</th><th>仓库路径</th><th>类型</th><th>最后提交</th><th>天数</th><th>分支</th><th>悬置</th><th>已合并未删</th><th>包体积MB</th><th>状态</th><th>维度</th></tr></thead><tbody>')
-    foreach ($x in $show) {
-        $level = [string]$x['riskLevel']
-        $cls = 'p-low'
-        if ($level -eq 'High') { $cls = 'p-high' } elseif ($level -eq 'Medium') { $cls = 'p-medium' } elseif ([string]::IsNullOrEmpty($level)) { $cls = 'p-unknown' }
-        $pill = "<span class=""pill $cls"">$(& $esc $x['riskScore'])</span>"
-        $cellKeys = @('LastCommitDate','DaysSinceLastCommit','BranchCount','DanglingBranchCount','MergedBranchCount','SizePackMB')
-        $tds = @("<td class=""mono"">$(& $esc $x['path'])</td>", "<td>$(& $esc $x['repoKind'])</td>")
-        foreach ($c in $cellKeys) { $tds += "<td>$(& $esc (& $fld $x $c))</td>" }
-        $tds += "<td>$(& $esc $x['status'])</td>"
-        $tds += "<td>$(& $esc $x['dimensionsRun'])</td>"
-        [void]$sb.AppendLine("<tr><td>$pill</td>$($tds -join '')</tr>")
-    }
-    [void]$sb.AppendLine('</tbody></table>')
-
-    # 跳过清单（发现期权限不足 / 诊断期异常）
-    $skipped = @($rows | Where-Object { [string]$_['status'] -eq 'skipped' })
-    $skippedPaths = @($meta['skippedPaths'])
-    if ($skipped.Count -gt 0 -or $skippedPaths.Count -gt 0) {
-        [void]$sb.AppendLine('<h2>跳过清单</h2>')
-        [void]$sb.AppendLine('<table><thead><tr><th>类型</th><th>路径</th><th>原因</th></tr></thead><tbody>')
-        foreach ($s in $skipped) {
-            [void]$sb.AppendLine("<tr><td>仓库</td><td class=""mono"">$(& $esc $s['path'])</td><td>$(& $esc $s['skipReason'])</td></tr>")
-        }
-        foreach ($s in $skippedPaths) {
-            [void]$sb.AppendLine("<tr><td>目录</td><td class=""mono"">$(& $esc $s['path'])</td><td>$(& $esc $s['reason'])</td></tr>")
-        }
-        [void]$sb.AppendLine('</tbody></table>')
-    }
-
-    [void]$sb.AppendLine('</body></html>')
-    [System.IO.File]::WriteAllText($Path, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+    throw ('Export-HtmlReport 已停用：人面报告只能由 render/render_report.py 生成（task 5.3 / S-2）。' +
+           '请调用 render/Invoke-HtmlReport.ps1，或跑 git-health.ps1 的默认流程。')
 }
 
 # ============================================================================
@@ -3510,25 +3973,45 @@ function Main {
     param()
     $runStartedAt = Get-Date
 
-    Write-Host ""
-    Write-Host "================================================================" -ForegroundColor Cyan
-    Write-Host "  企业级 Git 仓库全局深度健康诊断  v$Script:Version" -ForegroundColor Cyan
-    Write-Host "================================================================" -ForegroundColor Cyan
+    # Format 归一：All 是任务书约定的兼容别名，语义等同 Both（JSON + HTML 全出）
+    if ($Format -eq 'All') { $Format = 'Both' }
+    $Script:ConsoleQuiet = [bool]$Quiet
+    if ($Quiet) { $NoProgress = [switch]$true }
+    if ($NoL2OnHighRisk) { }
+
+    Write-Console -Kind Banner -Text ""
+    Write-Console -Kind Banner -Text "================================================================" -Color Cyan
+    Write-Console -Kind Banner -Text "  Git 仓库健康诊断  v$Script:Version（机器面 JSON / 人面 report.html）" -Color Cyan
+    Write-Console -Kind Banner -Text "================================================================" -Color Cyan
+
+    # ---- G5：先解析 runtime 落点（日志/报告/隔离区/缓存唯一根）----
+    $Script:Runtime = Resolve-GitHealthRuntime
+    if ($Script:Runtime.Degraded) {
+        Write-Warning "[G5] skill 包内 runtime/ 不可写，已整体降级到 $($Script:Runtime.Root)（$($Script:Runtime.Reason)）"
+    }
+
+    # ---- G1：初始化日志（必须早于任何 Write-Log，否则早期告警丢失）----
+    $null = Initialize-Logging -Kind 'audit' -LogDir $LogDir -LogFile $LogFile -NoLogFile:$NoLogFile -LogVerbose:$LogVerbose -LogLevel $LogLevel -MaxLogMB $MaxLogMB -KeepLogs $KeepLogs -NoLog:$NoLog
+    if ($Script:LogState -and $Script:LogState.Enabled) {
+        Write-Console -Kind Banner -Text "  日志: $($Script:LogState.Path)" -Color DarkGray
+    }
 
     # ---- 0. 前置校验 + 能力探测（P0-1 / 双栈差异，全部运行时分流）----
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-        Write-Host "[ERROR] 未找到 git，请先安装 Git CLI 并加入 PATH。" -ForegroundColor Red
+        Write-Console -Kind Error -Text "[ERROR] 未找到 git，请先安装 Git CLI 并加入 PATH。" -Color Red
+        Write-Log -Message "未找到 git，前置校验失败" -Level 'Error' -Scope 'bootstrap'
+        Write-LogRunEnd -ExitCode 1 -ElapsedSec ((Get-Date) - $runStartedAt).TotalSeconds
         exit 1
     }
     Initialize-GitCapabilities
-    foreach ($line in $Script:RuntimeBanner) { Write-Host "  $line" -ForegroundColor DarkCyan }
+    foreach ($line in $Script:RuntimeBanner) { Write-Console -Kind Banner -Text "  $line" -Color DarkCyan }
     if (-not $Script:GitSupportsNoOptionalLocks) {
-        Write-Host "  [降级] 当前 Git < 2.15，不注入 --no-optional-locks；仍以 GIT_OPTIONAL_LOCKS=0 防污染" -ForegroundColor Yellow
+        Write-Log -Message "当前 Git < 2.15，不注入 --no-optional-locks；仍以 GIT_OPTIONAL_LOCKS=0 防污染" -Level 'Warn' -Scope 'bootstrap'
     }
     if (-not $Script:GitSupportsLongPaths) {
-        Write-Host "  [降级] Windows PowerShell 5.1 不支持 >260 长路径，深路径仓库可能漏扫（建议 pwsh 7）" -ForegroundColor Yellow
+        Write-Log -Message "Windows PowerShell 5.1 不支持 >260 长路径，深路径仓库可能漏扫" -Level 'Warn' -Scope 'bootstrap'
     }
-    Write-Host "Git 可执行文件: $Script:GitExe"
+    Write-Console -Kind Banner -Text "Git 可执行文件: $Script:GitExe"
 
     # ---- 1. 构建运行配置 ----
     $maxConcurrency = $MaxConcurrency
@@ -3554,7 +4037,11 @@ function Main {
     # 报告目录：默认移出被扫描盘（P0-5），且必须"先建目录再取绝对路径"，
     # 否则 Resolve-Path 返回 null → 排除逻辑实际失效。
     $outDir = $OutDir
-    if ([string]::IsNullOrEmpty($outDir)) { $outDir = Join-Path $env:TEMP 'GitHealthReport' }
+    if ([string]::IsNullOrEmpty($outDir)) {
+        # 任务书 4.4：报告默认落 runtime/reports（与日志同根，且强制加入扫描排除）
+        $outDir = $Script:Runtime.Reports
+        if ([string]::IsNullOrEmpty($outDir)) { $outDir = Join-Path $env:TEMP 'GitHealthReport' }
+    }
     $outDirAbs = [System.IO.Path]::GetFullPath($outDir)
     if (-not (Test-Path -LiteralPath $outDirAbs)) {
         $null = New-Item -ItemType Directory -Path $outDirAbs -Force -ErrorAction SilentlyContinue
@@ -3572,6 +4059,7 @@ function Main {
         MaxConcurrency         = $maxConcurrency
         MaxScanDirs            = $MaxScanDirs
         ExcludeDir             = $excludeDirs
+        ExcludePrefixes        = @()
         FollowLinks            = [bool]$FollowLinks
         L2                     = [bool]$L2
         L2OnHighRisk           = ([bool]$L2OnHighRisk -and -not [bool]$NoL2OnHighRisk)
@@ -3587,6 +4075,26 @@ function Main {
         Cache                  = (-not [bool]$NoCache)
         Debug                  = $false
     }
+    # ---- 路径前缀排除必须在发现阶段就生效 ----
+    # 报告目录（OutDir）与日志目录（logs/）一旦落在被扫描根之下，若不剪枝，
+    # 发现阶段会把它们当普通目录遍历，日志/报告下次被当内容扫 → 自我繁殖。
+    $discoveryPrefixes = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrEmpty($outDirAbs)) { $discoveryPrefixes.Add($outDirAbs) }
+    # 任务书 4.4 红线：runtime/ 与 %LOCALAPPDATA%\GitHealth\ 强制排除，
+    # 否则报告与日志会被下一次扫描当成内容自我繁殖。
+    if ($null -ne $Script:Runtime -and -not [string]::IsNullOrEmpty($Script:Runtime.Root)) {
+        $discoveryPrefixes.Add([System.IO.Path]::GetFullPath($Script:Runtime.Root))
+    }
+    if (-not [string]::IsNullOrEmpty($env:LOCALAPPDATA)) {
+        $discoveryPrefixes.Add([System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'GitHealth')))
+    }
+    if ($Script:LogState -and $Script:LogState.Enabled -and -not [string]::IsNullOrEmpty($Script:LogState.Dir)) {
+        $discoveryPrefixes.Add([System.IO.Path]::GetFullPath($Script:LogState.Dir))
+    }
+    if ($ExcludePath -and $ExcludePath.Count -gt 0) {
+        foreach ($ep in $ExcludePath) { if (-not [string]::IsNullOrWhiteSpace($ep)) { $discoveryPrefixes.Add($ep) } }
+    }
+    $config['ExcludePrefixes'] = @($discoveryPrefixes.ToArray())
     $script:Config = $config
 
     # ---- 2. 确定扫描根 ----
@@ -3597,11 +4105,13 @@ function Main {
         $roots = Get-LocalDiskRoots
     }
     if ($roots.Count -eq 0) {
-        Write-Host "[ERROR] 没有可用的扫描根。" -ForegroundColor Red
+        Write-Console -Kind Error -Text "[ERROR] 没有可用的扫描根。" -Color Red
+        Write-Log -Message "没有可用的扫描根" -Level 'Error' -Scope 'discovery'
+        Write-LogRunEnd -ExitCode 1 -ElapsedSec ((Get-Date) - $runStartedAt).TotalSeconds
         exit 1
     }
-    Write-Host "扫描根: $($roots -join ', ')"
-    Write-Host "报告目录: $outDirAbs"
+    Write-Console -Kind Banner -Text ("扫描根: {0} 个（明细见 meta.roots）" -f $roots.Count)
+    Write-Console -Kind Banner -Text "报告目录: $outDirAbs"
 
     # ---- 3. 全盘发现 ----
     $allRepos = New-Object System.Collections.Generic.List[object]
@@ -3615,17 +4125,18 @@ function Main {
             continue
         }
         $validRoots++
-        Write-Host "[发现] 扫描 $root ..."
         $found = Get-GitReposFromRoot -Root $root -Config $config
+        Write-Log -Message ("发现根 {0}：{1} 个仓库 / 遍历 {2} 个目录 / 截断={3}" -f $root, $found.Repos.Count, $found.ScannedDirs, [bool]$found.Truncated) -Level 'Debug' -Scope 'discovery'
         foreach ($repo in $found.Repos) { $allRepos.Add($repo) }
         foreach ($sk in $found.Skipped) { $allSkipped.Add($sk) }
         $totalScannedDirs += [int]$found.ScannedDirs
         if ([bool]$found.Truncated) { $discoveryTruncated = $true }
-        Write-Host "       发现 $($found.Repos.Count) 个仓库，遍历 $($found.ScannedDirs) 个目录"
     }
     # 前置失败必须显式退出（P1）：所有扫描根都不存在时，安静产出空报告会误导使用者。
     if ($validRoots -eq 0) {
-        Write-Host "[ERROR] 没有任何可访问的扫描根（$($roots -join ', ')），已中止。" -ForegroundColor Red
+        Write-Console -Kind Error -Text "[ERROR] 没有任何可访问的扫描根，已中止（明细见日志）。" -Color Red
+        Write-Log -Message ("没有任何可访问的扫描根：" + ($roots -join ', ')) -Level 'Error' -Scope 'discovery'
+        Write-LogRunEnd -ExitCode 1 -ElapsedSec ((Get-Date) - $runStartedAt).TotalSeconds
         exit 1
     }
 
@@ -3643,6 +4154,19 @@ function Main {
     $excludePrefixes = @()
     if ($ExcludePath -and $ExcludePath.Count -gt 0) { $excludePrefixes += @($ExcludePath) }
     if (-not [string]::IsNullOrEmpty($outDirAbs)) { $excludePrefixes += $outDirAbs }
+    # 任务书 4.4 红线：runtime/ 与 %LOCALAPPDATA%\GitHealth\ 同样强制排除，
+    # 并写进 meta.excludedPaths（agent 与验收都要能确认这条生效）。
+    if ($null -ne $Script:Runtime -and -not [string]::IsNullOrEmpty($Script:Runtime.Root)) {
+        $excludePrefixes += [System.IO.Path]::GetFullPath($Script:Runtime.Root)
+    }
+    if (-not [string]::IsNullOrEmpty($env:LOCALAPPDATA)) {
+        $excludePrefixes += [System.IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'GitHealth'))
+    }
+    # G1 红线：日志目录若落在被扫描根之下，必须与报告目录同样排除，
+    # 否则下次扫描把日志当内容 → 日志自我繁殖（任务书 4.1 硬约束）。
+    if ($Script:LogState -and $Script:LogState.Enabled -and -not [string]::IsNullOrEmpty($Script:LogState.Dir)) {
+        $excludePrefixes += [System.IO.Path]::GetFullPath($Script:LogState.Dir)
+    }
     if ($excludePrefixes.Count -gt 0) {
         $before = $uniqueRepos.Count
         $filtered = New-Object System.Collections.Generic.List[object]
@@ -3656,14 +4180,14 @@ function Main {
         }
         $uniqueRepos = $filtered
         if ($before -ne $uniqueRepos.Count) {
-            Write-Host "排除 $($before - $uniqueRepos.Count) 个位于排除路径的仓库"
+            Write-Log -Message ("排除 {0} 个位于排除路径（OutDir/runtime/LOCALAPPDATA）的仓库" -f ($before - $uniqueRepos.Count)) -Level 'Info' -Scope 'discovery'
         }
     }
 
-    Write-Host ""
-    Write-Host "共发现 $($uniqueRepos.Count) 个待诊断仓库（去重后）。" -ForegroundColor Green
+    Write-Console -Text ("发现: 扫描 {0} 个根 / 待诊断 {1} 个仓库 / 遍历 {2} 个目录" -f $roots.Count, $uniqueRepos.Count, $totalScannedDirs) -Color Green
     if ($uniqueRepos.Count -eq 0) {
-        Write-Host "没有需要诊断的仓库，退出。" -ForegroundColor Yellow
+        Write-Console -Text "没有需要诊断的仓库，退出。"
+        Write-LogRunEnd -ExitCode 0 -Repos 0 -Skipped 0 -ElapsedSec ((Get-Date) - $runStartedAt).TotalSeconds
         return
     }
 
@@ -3693,15 +4217,14 @@ function Main {
         $toDiagnose.Add($repo)
     }
     if ($cachedResults.Count -gt 0) {
-        Write-Host "缓存命中 $($cachedResults.Count) 个仓库（HEAD 与 index 未变化的低风险仓库），实际诊断 $($toDiagnose.Count) 个。" -ForegroundColor DarkCyan
+        Write-Log -Message ("缓存命中 {0} 个仓库（HEAD 与 index 未变），实际诊断 {1} 个" -f $cachedResults.Count, $toDiagnose.Count) -Level 'Info' -Scope 'diag'
     }
 
     # ---- 5. 并发诊断 ----
     $diagStart = Get-Date
     $freshResults = @()
     if ($toDiagnose.Count -gt 0) {
-        Write-Host ""
-        Write-Host "开始诊断（并发 $maxConcurrency，单命令超时 ${TimeoutSec}s，仓库预算 ${RepoTimeoutSec}s）..." -ForegroundColor Cyan
+        Write-Console -Text ("诊断: {0} 个仓库待跑（并发 {1}，单命令超时 {2}s）" -f $toDiagnose.Count, $maxConcurrency, $TimeoutSec) -Color Cyan
         $freshResults = Invoke-ParallelDiagnosis -Repos @($toDiagnose.ToArray()) -Config $config -MaxConcurrency $maxConcurrency
     }
     $diagSec = [Math]::Round(((Get-Date) - $diagStart).TotalSeconds, 1)
@@ -3709,6 +4232,12 @@ function Main {
     $results = New-Object System.Collections.Generic.List[object]
     foreach ($c in $cachedResults) { $results.Add($c) }
     foreach ($f in @($freshResults)) { if ($null -ne $f) { $results.Add($f) } }
+
+    foreach ($res in $results) {
+        Write-Log -Message ("仓库诊断完成 {0}：risk={1} score={2} dims={3} ms={4} cache={5}" -f `
+            [string]$res['RepoRoot'], [string]$res['RiskLevel'], [string]$res['RiskScore'], `
+            [string]$res['DimensionsRun'], [string]$res['ElapsedMs'], [bool]$res['FromCache']) -Level 'Debug' -Scope 'diag'
+    }
 
     # 稳定排序：同一份仓库集合多次扫描得到可 diff 的 JSON
     $sorted = @($results | Sort-Object -Property @{ Expression = { [string]$_.RepoRoot } })
@@ -3729,9 +4258,7 @@ function Main {
     $low = @($results | Where-Object { $_['RiskLevel'] -eq 'Low' })
     $skippedDiag = @($results | Where-Object { $_['Skipped'] -eq $true })
 
-    Write-Host ""
-    Write-Host "诊断完成，耗时 ${diagSec}s" -ForegroundColor Green
-    Write-Host "  高风险: $($high.Count)  中风险: $($medium.Count)  低风险: $($low.Count)  跳过: $($skippedDiag.Count)"
+    Write-Console -Text ("诊断: 耗时 {0}s / 高危 {1} / 中危 {2} / 低危 {3} / 跳过 {4}" -f $diagSec, $high.Count, $medium.Count, $low.Count, $skippedDiag.Count) -Color Green
 
     # ---- 8. 构建报告模型（JSON 与 HTML 同源，一次生成）----
     $degradations = New-Object System.Collections.Generic.List[object]
@@ -3785,7 +4312,13 @@ function Main {
         network          = [ordered]@{ remoteCheckEnabled = [bool]$CheckRemoteHead }
         roots            = @($roots)
         excludedDirNames = @($excludeDirs)
-        excludedPaths    = @($ExcludePath | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        excludedPaths    = @($excludePrefixes | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) } | ForEach-Object { [string]$_ })
+        logDir           = $(if ($Script:LogState -and $Script:LogState.Enabled) { [string]$Script:LogState.Dir } else { $null })
+        logFile          = $(if ($Script:LogState -and $Script:LogState.Enabled) { [string]$Script:LogState.Path } else { $null })
+        logDegraded      = [bool]($Script:LogState -and $Script:LogState.Degraded)
+        logDisabled      = [bool]($null -eq $Script:LogState -or -not $Script:LogState.Enabled)
+        runtimeDir       = $(if ($null -ne $Script:Runtime) { [string]$Script:Runtime.Root } else { $null })
+        locationDegraded = [bool]($null -ne $Script:Runtime -and $Script:Runtime.Degraded)
         concurrency      = [int]$maxConcurrency
         dimensionsRun    = $dimensionsRun
         discovery        = [ordered]@{
@@ -3813,23 +4346,99 @@ function Main {
     }
     $meta['reportDir'] = $reportDir
 
-    $jsonPath = $null
+    # 机器面（JSON）始终产出（DB-1）；人面默认开启，-NoHtml 或 -Format Json 才关闭。
+    $jsonPath = Join-Path $reportDir 'report.json'
     $htmlPath = $null
-    if ($Format -eq 'Json' -or $Format -eq 'Both') { $jsonPath = Join-Path $reportDir 'report.json' }
-    if ($Format -eq 'Html' -or $Format -eq 'Both') { $htmlPath = Join-Path $reportDir 'summary.html' }
+    $effectiveHtml = ([bool]$Html -or $Format -ne 'Json')
+    if ($NoHtml) { $effectiveHtml = $false }
+
+    # ---- 退出码先定并写入机器面（HTML 页脚要如实显示）----
+    $exitCode = 0
+    $exitReason = 'ok'
+    if ($circuitTripped) { $exitCode = 2; $exitReason = 'circuit-breaker' }
+    elseif ($allFailed -and $results.Count -gt 0) { $exitCode = 2; $exitReason = 'all-dimensions-failed' }
+    $meta['exitCode'] = [int]$exitCode
+    $meta['exitCodeReason'] = [string]$exitReason
+
+    # 任务书 3.2：status 三值穷尽，先落占位；渲染成功后按真实结果回填。
+    $meta['htmlReport'] = [ordered]@{
+        status              = 'skipped'
+        reason              = $(if ($NoHtml) { 'user-disabled' } else { 'no-interpreter' })
+        reasonDetail        = $null
+        interpreter         = $null
+        interpreterVersion  = $null
+        engine              = $null
+        durationMs          = $null
+        templateFingerprint = $null
+        artefact            = 'report.html'
+    }
+    if ($effectiveHtml) { $meta['htmlReport']['reason'] = $null }
 
     $model = Get-ReportModel -Results @($results.ToArray()) -Meta $meta
 
-    if ($null -ne $jsonPath) {
-        Export-JsonReport -Model $model -Path $jsonPath
-        Write-Host "JSON 报告: $jsonPath"
+    Export-JsonReport -Model $model -Path $jsonPath -MaxBytes $MaxJsonBytes
+    Write-Console -Text ("机器面: {0}" -f $jsonPath)
+    # skipped.json：跳过项独立产物，与 results 同一数据源，不重算
+    $skippedJsonPath = Join-Path $reportDir 'skipped.json'
+    try {
+        Export-SkippedJson -Model $model -Path $skippedJsonPath
+    } catch {
+        Write-Log -Message "skipped.json 导出失败：$($_.Exception.Message)" -Level 'Warn' -Scope 'export'
     }
-    if ($null -ne $htmlPath) {
-        Export-HtmlReport -Model $model -Path $htmlPath
-        Write-Host "HTML 报告: $htmlPath"
+
+    # 日志快照先进报告目录：渲染器只读 --report-dir，日志必须在这里有落点。
+    $null = Copy-RunLogToReportDir -ReportDir $reportDir
+
+    # ---- 渲染桥（唯一跨界点；best-effort，默认不改变退出码）----
+    $render = $null
+    if ($effectiveHtml) {
+        try {
+            $render = Invoke-HtmlReport -ReportDir $reportDir -RequireHtml:$RequireHtml -Python $Python -LogVerbose:$LogVerbose
+        } catch {
+            Write-Log -Message "渲染桥异常（-RequireHtml 升级）：$($_.Exception.Message)" -Level 'Warn' -Scope 'render'
+            $render = [pscustomobject]@{
+                Status = 'failed'; Reason = 'render-error'; ReasonDetail = $_.Exception.Message
+                Interpreter = $null; Version = $null; Engine = $null; DurationMs = $null; Fingerprint = $null; Path = $null
+            }
+        }
+        $meta['htmlReport'] = [ordered]@{
+            status              = [string]$render.Status
+            reason              = $(if ([string]::IsNullOrEmpty([string]$render.Reason)) { $null } else { [string]$render.Reason })
+            reasonDetail        = $(if ([string]::IsNullOrEmpty([string]$render.ReasonDetail)) { $null } else { [string]$render.ReasonDetail })
+            interpreter         = $render.Interpreter
+            interpreterVersion  = $render.Version
+            engine              = $render.Engine
+            durationMs          = $render.DurationMs
+            templateFingerprint = $render.Fingerprint
+            artefact            = 'report.html'
+        }
+    }
+
+    # -RequireHtml：只有"人面必须存在"的 CI 场景才把渲染失败升级为退出码 1（C5/A19）
+    if ($RequireHtml -and $effectiveHtml -and ($null -eq $render -or [string]$render.Status -ne 'ok')) {
+        if ($exitCode -eq 0) { $exitCode = 1; $exitReason = 'require-html-failed' }
+    }
+    $meta['exitCode'] = [int]$exitCode
+    $meta['exitCodeReason'] = [string]$exitReason
+
+    # 回填 htmlReport / exitCode 后重写机器面（UTF-8 无 BOM）
+    $model['meta'] = $meta
+    Export-JsonReport -Model $model -Path $jsonPath -MaxBytes $MaxJsonBytes
+    if ($null -ne $render -and [string]$render.Status -eq 'ok') {
+        $htmlPath = [string]$render.Path
+    }
+    if ($effectiveHtml) {
+        if ($null -ne $render -and [string]$render.Status -eq 'ok') {
+            Write-Console -Text ("人面: {0}" -f $htmlPath)
+        } else {
+            Write-Log -Message ("HTML 未生成：status={0} reason={1} detail={2}" -f $render.Status, $render.Reason, $render.ReasonDetail) -Level 'Warn' -Scope 'render'
+            Write-Console -Text ("人面: 未生成（{0}）— 机器面完整，退出码不变（除 -RequireHtml）" -f $render.Reason)
+        }
+    } else {
+        Write-Console -Text "人面: 已跳过（-NoHtml 或 -Format Json）"
     }
     if ($allSkipped.Count -gt 0) {
-        Write-Host "跳过目录: $($allSkipped.Count) 项（已写入 JSON 的 meta.skippedPaths）"
+        Write-Log -Message ("跳过目录 {0} 项（已写入 meta.skippedPaths）" -f $allSkipped.Count) -Level 'Info' -Scope 'discovery'
     }
 
     # ---- 9. 更新增量缓存 ----
@@ -3855,32 +4464,16 @@ function Main {
         Write-CacheStore -Path $cachePath -Entries $newEntries
     }
 
-    # ---- 10. 高风险摘要 ----
-    if ($high.Count -gt 0) {
-        Write-Host ""
-        Write-Host "---- 高风险仓库摘要（Top 20）----" -ForegroundColor Red
-        $sortedHigh = @($high | Sort-Object -Property @{ Expression = { [double]$_['RiskScore'] } } -Descending)
-        foreach ($h in ($sortedHigh | Select-Object -First 20)) {
-            Write-Host ("  [{0,3}] {1}" -f [int]$h['RiskScore'], [string]$h['RepoRoot'])
-            if ($h['Warnings']) { Write-Host "         告警: $($h['Warnings'])" }
-            if ($h['Errors']) { Write-Host "         错误: $($h['Errors'])" }
-        }
-    }
-
+    # ---- 10. 计数型完成行（R-1：控制台只有摘要，没有明细）----
     if ($discoveryTruncated) {
-        Write-Host ""
-        Write-Host "[WARN] 发现阶段达到 MaxScanDirs=$MaxScanDirs 上限，报告不完整（已在 JSON meta.discovery 与 HTML 中标注）。" -ForegroundColor Yellow
+        Write-Log -Message "发现阶段达到 MaxScanDirs=$MaxScanDirs 上限，报告不完整（已写入 meta.discovery）" -Level 'Warn' -Scope 'discovery'
     }
+    Write-Console -Text ("完成: 扫描 {0} / 成功 {1} / 跳过 {2} / 高危 {3}" -f `
+        [int]$model['summary']['total'], [int]$model['summary']['diagnosed'], `
+        [int]$model['summary']['skipped'], [int]($model['summary']['riskCounts']['High'])) -Color Green
 
-    Write-Host ""
-    Write-Host "完成。" -ForegroundColor Green
-
-    # ---- 11. 退出码判定 + stdout 末行 JSON 摘要 ----
-    # 契约：stdout 前面全部是给人看的日志，最后一行固定是一行压缩 JSON 摘要。
-    $exitCode = 0
-    $exitReason = 'ok'
-    if ($circuitTripped) { $exitCode = 2; $exitReason = 'circuit-breaker' }
-    elseif ($allFailed -and $results.Count -gt 0) { $exitCode = 2; $exitReason = 'all-dimensions-failed' }
+    # ---- 11. stdout 末行 JSON 摘要 ----
+    # 契约：人类可读输出全部先于摘要行，摘要行必须是 stdout 的**真正最后一行**。
 
     $finalSummary = $model['summary']
     $summaryLine = [ordered]@{
@@ -3900,16 +4493,25 @@ function Main {
             l2Repos         = [int]$finalSummary['l2Repos']
         }
     } | ConvertTo-Json -Depth 6 -Compress
-    Write-Host $summaryLine
 
+    # 顺序硬约束：所有人类可读输出（含错误说明与 RUN_END）必须先于摘要行，
+    # 摘要行必须是 stdout 的**真正最后一行**。原实现把 [ERROR] 与 RUN_END 写在
+    # 摘要之后，导致退出码 2 时"末行是 JSON"的契约被打破（调用方解析失败）。
     if ($exitCode -ne 0) {
         if ($exitReason -eq 'circuit-breaker') {
             Write-Host "[ERROR] 熔断已触发：连续 $CircuitBreakerThreshold 个仓库全部维度失败，请检查 Git 环境后重跑。" -ForegroundColor Red
         } else {
             Write-Host "[ERROR] 所有仓库的全部维度均失败，报告无诊断价值，请检查 Git 环境（版本/凭据/权限）。" -ForegroundColor Red
         }
-        exit $exitCode
     }
+
+    # run 结束行：无论成功/部分失败/熔断，都必须写一行供外部 agent 判成
+    Write-LogRunEnd -ExitCode $exitCode -Repos $results.Count -Skipped $skippedDiag.Count -ElapsedSec ((Get-Date) - $runStartedAt).TotalSeconds
+
+    # 摘要行：契约要求它是最后一行，故置于所有输出之后
+    Write-Host $summaryLine
+
+    if ($exitCode -ne 0) { exit $exitCode }
 }
 
 # ============================================================================

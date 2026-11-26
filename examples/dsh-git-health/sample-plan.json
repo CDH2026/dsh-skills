@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-11-27T01:25:44",
+  "toolVersion": "2.0.0",
+  "sourceResults": "C:\\tmp\\sample-run\\20261127-012418\\report.json",
+  "policy": {
+    "tiers": [
+      "T1T2"
+    ],
+    "enabled": [
+      "PruneGoneRefs",
+      "RemoveMergedBranches",
+      "ReattachDetachedHead",
+      "SubmoduleSync",
+      "LfsFetch",
+      "IndexLockRemove",
+      "QuarantineHooks",
+      "StashToBundle",
+      "RedactUrlCredential",
+      "GcUnreachable"
+    ],
+    "excluded": [
+      null
+    ],
+    "dryRun": true,
+    "quarantineDir": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012430",
+    "retentionDays": 14,
+    "minIndexLockAgeMin": 60
+  },
+  "batches": [
+    {
+      "taskId": "RemoveMergedBranches",
+      "tier": "T1",
+      "summary": "已合并分支长期堆积会让分支列表失真，也让\"DanglingBranches\"这类判断失去信噪比",
+      "actionCount": 1,
+      "actions": [
+        {
+          "actionId": "RemoveMergedBranches-0001",
+          "repo": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy",
+          "repoId": "branchy",
+          "taskId": "RemoveMergedBranches",
+          "tier": "T1",
+          "commands": [
+            "git branch -d feature-no-upstream",
+            "git branch -d merged-branch",
+            "git branch -d tracked-gone"
+          ],
+          "before": {
+            "feature-no-upstream": "def49ba24b515d628106b606bb9f1fce0297eec1",
+            "merged-branch": "288f423a5c0d46d58c762d079ede18c0b4719e13",
+            "tracked-gone": "def49ba24b515d628106b606bb9f1fce0297eec1"
+          },
+          "expected": "删除 3 个已合并分支：feature-no-upstream, merged-branch, tracked-gone",
+          "undoable": true,
+          "note": "仅删已合并进默认分支的分支；undo 用 git branch <name> <sha> 重建",
+          "riskBefore": 15,
+          "riskAfter": 8,
+          "requiresHuman": false
+        }
+      ]
+    },
+    {
+      "taskId": "SubmoduleSync",
+      "tier": "T1",
+      "summary": "子模块 URL 变更后不同步会让 update 拉错地址；未初始化的子模块让构建直接失败",
+      "actionCount": 1,
+      "actions": [
+        {
+          "actionId": "SubmoduleSync-0002",
+          "repo": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken",
+          "repoId": "submodule-broken",
+          "taskId": "SubmoduleSync",
+          "tier": "T1",
+          "commands": [
+            "git submodule sync --recursive",
+            "git submodule update --init --recursive"
+          ],
+          "before": {
+            "submodules": {
+              "sub": "1111111111111111111111111111111111111111"
+            },
+            "uninitialized": [
+              "sub"
+            ],
+            "urlMismatch": true
+          },
+          "expected": "初始化/对齐 1 个子模块：sub",
+          "undoable": true,
+          "note": "undo 用 git submodule update --checkout 回到 before 记录的 gitlink sha",
+          "riskBefore": 18,
+          "riskAfter": 8,
+          "requiresHuman": false
+        }
+      ]
+    },
+    {
+      "taskId": "IndexLockRemove",
+      "tier": "T2",
+      "summary": "残留 index.lock 会让后续所有 git 操作报 \"index.lock exists\"，是\"仓库突然不能用了\"的最常见原因",
+      "actionCount": 1,
+      "actions": [
+        {
+          "actionId": "IndexLockRemove-0003",
+          "repo": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash",
+          "repoId": "dirty-stash",
+          "taskId": "IndexLockRemove",
+          "tier": "T2",
+          "commands": [
+            "MoveToQuarantine 'C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock'",
+            "Remove-Item 'C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock'"
+          ],
+          "before": {
+            "lockPath": "C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock",
+            "ageMinutes": 61.0,
+            "sha256": "66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846",
+            "bytes": 6
+          },
+          "expected": "锁文件龄期 61 分钟（门槛 60 分钟），移入隔离区后移除",
+          "undoable": true,
+          "note": "锁文件先入隔离区并记 sha256",
+          "riskBefore": 25,
+          "riskAfter": 10,
+          "requiresHuman": false
+        }
+      ]
+    },
+    {
+      "taskId": "StashToBundle",
+      "tier": "T2",
+      "summary": "stash 只在 reflog 里，gc/reflog expire 后可能永久丢失；归档成 patch 与 ref 才真正安全",
+      "actionCount": 1,
+      "actions": [
+        {
+          "actionId": "StashToBundle-0004",
+          "repo": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash",
+          "repoId": "dirty-stash",
+          "taskId": "StashToBundle",
+          "tier": "T2",
+          "commands": [
+            "git update-ref refs/health-archive/stash-0 f4b250c8fd0edac1773d86b7e48a71a563093e9c",
+            "git stash show -p f4b250c8fd0edac1773d86b7e48a71a563093e9c > <quarantine>/stash-0.patch"
+          ],
+          "before": {
+            "stashes": [
+              {
+                "index": 0,
+                "ref": "stash@{0}",
+                "sha": "f4b250c8fd0edac1773d86b7e48a71a563093e9c",
+                "message": "WIP on master: f3af0e1 init"
+              }
+            ]
+          },
+          "expected": "归档 1 个 stash 为 refs/health-archive/* 与 patch 文件（不删除 stash）",
+          "undoable": true,
+          "note": "undo 删除 health-archive ref 与 patch；原 stash 不动",
+          "riskBefore": 12,
+          "riskAfter": 4,
+          "requiresHuman": false
+        }
+      ]
+    },
+    {
+      "taskId": "RedactUrlCredential",
+      "tier": "T2",
+      "summary": ".git/config 里的内联凭据是明文，任何能读该目录的进程/人都能直接拿走",
+      "actionCount": 1,
+      "actions": [
+        {
+          "actionId": "RedactUrlCredential-0005",
+          "repo": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试",
+          "repoId": "中文 仓库&测试",
+          "taskId": "RedactUrlCredential",
+          "tier": "T2",
+          "commands": [
+            "git config --local --replace-all remote.origin.url 'https://example.invalid/repo.git'"
+          ],
+          "before": {
+            "keys": [
+              "remote.origin.url"
+            ]
+          },
+          "expected": "移除 1 个 URL 的内联凭据：remote.origin.url = https://***@example.invalid/repo.git",
+          "undoable": true,
+          "note": "原文备份进隔离区（不落报告）；undo 用 git config --replace-all 还原",
+          "riskBefore": 40,
+          "riskAfter": 15,
+          "requiresHuman": false
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "taskId": "GcUnreachable",
+      "reason": "tier T3 未在本次 -Tier T1T2 策略内"
+    }
+  ],
+  "totals": {
+    "actions": 5,
+    "byTier": {
+      "T1": 2,
+      "T2": 3,
+      "T3": 0
+    },
+    "byRepo": {
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash": 2,
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken": 1,
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy": 1,
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试": 1
+    },
+    "undoable": 5,
+    "manualRequired": 0
+  }
+}

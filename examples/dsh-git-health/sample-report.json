@@ -1,0 +1,3482 @@
+{
+  "meta": {
+    "schemaVersion": "1.0",
+    "scriptVersion": "2.0.0",
+    "generatedAt": "2026-11-27T01:24:18",
+    "startedAt": "2026-11-27T01:24:10",
+    "elapsedSec": 8.0,
+    "diagnoseSec": 6.8,
+    "runtime": {
+      "psVersion": "7.7.0",
+      "isPwsh": true,
+      "longPaths": true,
+      "encoding": "utf8BOM",
+      "os": "Windows_NT"
+    },
+    "git": {
+      "version": "git version 2.56.0.windows.2",
+      "major": 2,
+      "minor": 56,
+      "noOptionalLocks": true
+    },
+    "network": {
+      "remoteCheckEnabled": false
+    },
+    "roots": [
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos"
+    ],
+    "excludedDirNames": [
+      ".git",
+      "node_modules",
+      "bower_components",
+      ".pnpm-store",
+      ".yarn",
+      "WindowsApps",
+      "WinSxS",
+      "$Recycle.Bin",
+      "System Volume Information",
+      "$WinREAgent",
+      "$SysReset",
+      "Config.Msi",
+      "Recovery",
+      ".gradle",
+      ".nuget",
+      "NuGet",
+      "venv",
+      ".venv",
+      "__pycache__",
+      ".tox",
+      ".mypy_cache",
+      ".pytest_cache",
+      "AppData"
+    ],
+    "excludedPaths": [
+      "C:\\tmp\\sample-run",
+      "C:\\Users\\user\\.dsh\\skills\\runtime",
+      "C:\\Users\\user\\AppData\\Local\\GitHealth",
+      "C:\\Users\\user\\.dsh\\skills\\runtime\\logs"
+    ],
+    "logDir": "C:\\Users\\user\\.dsh\\skills\\runtime\\logs",
+    "logFile": "C:\\Users\\user\\.dsh\\skills\\runtime\\logs\\audit-20261127-012410-p4504.log",
+    "logDegraded": false,
+    "logDisabled": false,
+    "runtimeDir": "C:\\Users\\user\\.dsh\\skills\\runtime",
+    "locationDegraded": false,
+    "concurrency": 4,
+    "dimensionsRun": "L1+L2",
+    "discovery": {
+      "truncated": false,
+      "scannedDirs": 23,
+      "maxScanDirs": 300000
+    },
+    "degradations": [
+      {
+        "code": "REMOTE_CHECK_OFF",
+        "detail": "D19 远程 HEAD 比对默认关闭（-CheckRemoteHead 开启），DefaultBranchDrift=NotChecked"
+      }
+    ],
+    "outDir": "C:\\tmp\\sample-run",
+    "reportDir": "C:\\tmp\\sample-run\\20261127-012418",
+    "cacheEnabled": false,
+    "skippedPaths": [],
+    "exitCode": 0,
+    "exitCodeReason": "ok",
+    "htmlReport": {
+      "artefact": "report.html",
+      "reasonDetail": null,
+      "engine": "builtin-mustache",
+      "status": "ok",
+      "interpreter": "python",
+      "durationMs": 1035,
+      "reason": null,
+      "interpreterVersion": "3.13.13",
+      "templateFingerprint": "c4d1a85dfc62"
+    }
+  },
+  "summary": {
+    "total": 6,
+    "diagnosed": 6,
+    "skipped": 0,
+    "failedCount": 0,
+    "riskCounts": {
+      "High": 1,
+      "Medium": 0,
+      "Low": 5,
+      "Unknown": 0
+    },
+    "avgRiskScore": 23.2,
+    "fromCache": 0,
+    "l2Repos": 1,
+    "skippedReasons": [],
+    "dimensionCoverage": [
+      {
+        "id": "D1",
+        "name": "活跃度（僵尸/陈旧）",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D2",
+        "name": "工作区脏状态/Stash",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 3,
+        "hitRatePct": 50.0
+      },
+      {
+        "id": "D3",
+        "name": "悬置/已合并未删分支",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      },
+      {
+        "id": "D4",
+        "name": "本地/远程同步",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D5",
+        "name": "对象库完整性/体积",
+        "phase": "L1+L2",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D6",
+        "name": "历史大文件",
+        "phase": "L2",
+        "covered": 1,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D7",
+        "name": "敏感信息泄露（工作区）",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      },
+      {
+        "id": "D8",
+        "name": "代码热点",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D9",
+        "name": "项目卫生",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 6,
+        "hitRatePct": 100.0
+      },
+      {
+        "id": "D10",
+        "name": "LFS/子模块",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D11",
+        "name": "游离 HEAD/工作树",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D12",
+        "name": "浅克隆/部分克隆",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D13",
+        "name": "replace-refs/grafts",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D14",
+        "name": "对象库 alternates",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D15",
+        "name": "reflog/gc 状态",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D16",
+        "name": "Hooks 异常",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D17",
+        "name": "配置分层冲突",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 6,
+        "hitRatePct": 100.0
+      },
+      {
+        "id": "D18",
+        "name": "远程 URL 卫生",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      },
+      {
+        "id": "D19",
+        "name": "默认分支漂移",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D20",
+        "name": "标签卫生",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D21",
+        "name": "LFS 指针完整性",
+        "phase": "L2",
+        "covered": 1,
+        "hits": 0,
+        "hitRatePct": 0.0
+      },
+      {
+        "id": "D22",
+        "name": "子模块游离/未初始化",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      },
+      {
+        "id": "D23",
+        "name": "仓库配置密钥",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      },
+      {
+        "id": "D24",
+        "name": "index.lock 残留",
+        "phase": "L1",
+        "covered": 6,
+        "hits": 1,
+        "hitRatePct": 16.7
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试",
+      "name": "中文 仓库&测试",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "High",
+      "riskScore": 70,
+      "dimensionsRun": "L1+L2",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D21",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 6041,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "SECRET_IN_WORKTREE",
+          "severity": "high",
+          "dimension": "D7",
+          "message": "工作区命中 4 处疑似密钥（值已脱敏）"
+        },
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        },
+        {
+          "code": "REMOTE_CREDENTIALS",
+          "severity": "high",
+          "dimension": "D18",
+          "message": "远程 URL 含内联凭据（报告中已脱敏）"
+        },
+        {
+          "code": "SECRET_IN_CONFIG",
+          "severity": "high",
+          "dimension": "D23",
+          "message": "仓库配置命中 1 处凭据（值已脱敏）"
+        }
+      ],
+      "warnings": [
+        "远程 URL 含内联凭据",
+        "工作区发现 4 处疑似密钥",
+        "仓库配置含凭据/改写"
+      ],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": 1795710268,
+            "LastCommitDate": "2026-11-26T16:24:28",
+            "DaysSinceLastCommit": 0,
+            "ActivityStatus": "Active"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Clean",
+            "DirtyFileCount": 0,
+            "UntrackedCount": 0,
+            "StashCount": 0
+          },
+          "issues": []
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 1,
+            "DanglingBranchCount": 0,
+            "DanglingBranches": [],
+            "BranchesNoUpstream": [
+              "master"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": []
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NoUpstream",
+            "BranchesAhead": 0,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "所有本地分支均未设置上游"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 3,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "Ok",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": true,
+          "fields": {
+            "LargeBlobCount": 0,
+            "MaxBlobBytes": 345,
+            "TopLargeBlobs": []
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 4,
+            "SecretFindings": [
+              "ssh-private-key=(pri***ock)@密钥.txt",
+              "aws-access-key=AKIA***MPLE@密钥.txt",
+              "stripe-secret-key=sk_l***efgh@密钥.txt",
+              "generic-api-key=AKIA***MPLE@密钥.txt"
+            ]
+          },
+          "issues": [
+            {
+              "code": "SECRET_IN_WORKTREE",
+              "severity": "high",
+              "dimension": "D7",
+              "message": "工作区命中 4 处疑似密钥（值已脱敏）"
+            }
+          ]
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [
+              "密钥.txt(1)"
+            ],
+            "HotspotScore": 1
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": false,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 0
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "Ok",
+            "LFSMissing": [],
+            "SubmoduleCount": 0,
+            "SubmoduleIssues": []
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 1,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 1,
+            "RemoteUrls": [
+              "origin=https://***@example.invalid/repo.git"
+            ],
+            "RemoteUrlIssues": [
+              "origin 内联凭据"
+            ]
+          },
+          "issues": [
+            {
+              "code": "REMOTE_CREDENTIALS",
+              "severity": "high",
+              "dimension": "D18",
+              "message": "远程 URL 含内联凭据（报告中已脱敏）"
+            }
+          ]
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": null
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": true,
+          "fields": {
+            "LFSPointerIssues": []
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 0,
+            "SubmoduleDrifted": 0
+          },
+          "issues": []
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": [
+              "url内联凭据: url = https://***@example.invalid/repo.git"
+            ]
+          },
+          "issues": [
+            {
+              "code": "SECRET_IN_CONFIG",
+              "severity": "high",
+              "dimension": "D23",
+              "message": "仓库配置命中 1 处凭据（值已脱敏）"
+            }
+          ]
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": false
+          },
+          "issues": []
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "High",
+        "RiskScore": 70,
+        "DimensionsRun": "L1+L2",
+        "FromCache": false,
+        "ElapsedMs": 6041,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [
+          "远程 URL 含内联凭据",
+          "工作区发现 4 处疑似密钥",
+          "仓库配置含凭据/改写"
+        ],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": 1795710268,
+        "LastCommitDate": "2026-11-26T16:24:28",
+        "DaysSinceLastCommit": 0,
+        "ActivityStatus": "Active",
+        "DirtyStatus": "Clean",
+        "DirtyFileCount": 0,
+        "UntrackedCount": 0,
+        "StashCount": 0,
+        "BranchCount": 1,
+        "DanglingBranchCount": 0,
+        "DanglingBranches": [],
+        "BranchesNoUpstream": [
+          "master"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NoUpstream",
+        "BranchesAhead": 0,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "所有本地分支均未设置上游"
+        ],
+        "LooseObjects": 3,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "Ok",
+        "FsckIssues": [],
+        "LargeBlobCount": 0,
+        "MaxBlobBytes": 345,
+        "TopLargeBlobs": [],
+        "SecretFindingCount": 4,
+        "SecretFindings": [
+          "ssh-private-key=(pri***ock)@密钥.txt",
+          "aws-access-key=AKIA***MPLE@密钥.txt",
+          "stripe-secret-key=sk_l***efgh@密钥.txt",
+          "generic-api-key=AKIA***MPLE@密钥.txt"
+        ],
+        "HotspotTopFiles": [
+          "密钥.txt(1)"
+        ],
+        "HotspotScore": 1,
+        "HasReadme": false,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 0,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "Ok",
+        "LFSMissing": [],
+        "SubmoduleCount": 0,
+        "SubmoduleIssues": [],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 1,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 1,
+        "RemoteUrls": [
+          "origin=https://***@example.invalid/repo.git"
+        ],
+        "RemoteUrlIssues": [
+          "origin 内联凭据"
+        ],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": null,
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": [],
+        "SubmoduleUninitialized": 0,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [
+          "url内联凭据: url = https://***@example.invalid/repo.git"
+        ],
+        "IndexLockPresent": false
+      }
+    },
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy",
+      "name": "branchy",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "Low",
+      "riskScore": 11,
+      "dimensionsRun": "L1",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 1036,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "DANGLING_BRANCHES",
+          "severity": "medium",
+          "dimension": "D3",
+          "message": "1 个分支的上游已消失（gone）"
+        },
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": 1795710266,
+            "LastCommitDate": "2026-11-26T16:24:26",
+            "DaysSinceLastCommit": 0,
+            "ActivityStatus": "Active"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Clean",
+            "DirtyFileCount": 0,
+            "UntrackedCount": 0,
+            "StashCount": 0
+          },
+          "issues": []
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 4,
+            "DanglingBranchCount": 1,
+            "DanglingBranches": [
+              "tracked-gone"
+            ],
+            "BranchesNoUpstream": [
+              "feature-no-upstream"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": [
+            {
+              "code": "DANGLING_BRANCHES",
+              "severity": "medium",
+              "dimension": "D3",
+              "message": "1 个分支的上游已消失（gone）"
+            }
+          ]
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NeedsPush",
+            "BranchesAhead": 2,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "master(origin/master) ahead=2 behind=0",
+              "tracked-gone(origin/tracked-gone) ahead=0 behind=0"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 7,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "NotRun",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LargeBlobCount": null,
+            "MaxBlobBytes": null,
+            "TopLargeBlobs": null
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 0,
+            "SecretFindings": []
+          },
+          "issues": []
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [
+              "README.md(1)",
+              "merged.txt(1)"
+            ],
+            "HotspotScore": 1
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": true,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 1
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "None",
+            "LFSMissing": [],
+            "SubmoduleCount": 0,
+            "SubmoduleIssues": []
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 7,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 1,
+            "RemoteUrls": [
+              "origin=C:\\\\Users\\\\user\\\\.dsh\\\\dsh-temptask\\\\2026-11-24-19-19-16\\\\tests\\\\fixtures\\\\origin.git"
+            ],
+            "RemoteUrlIssues": []
+          },
+          "issues": []
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": "refs/remotes/origin/master"
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LFSPointerIssues": null
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 0,
+            "SubmoduleDrifted": 0
+          },
+          "issues": []
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": []
+          },
+          "issues": []
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": false
+          },
+          "issues": []
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "Low",
+        "RiskScore": 11,
+        "DimensionsRun": "L1",
+        "FromCache": false,
+        "ElapsedMs": 1036,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": 1795710266,
+        "LastCommitDate": "2026-11-26T16:24:26",
+        "DaysSinceLastCommit": 0,
+        "ActivityStatus": "Active",
+        "DirtyStatus": "Clean",
+        "DirtyFileCount": 0,
+        "UntrackedCount": 0,
+        "StashCount": 0,
+        "BranchCount": 4,
+        "DanglingBranchCount": 1,
+        "DanglingBranches": [
+          "tracked-gone"
+        ],
+        "BranchesNoUpstream": [
+          "feature-no-upstream"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NeedsPush",
+        "BranchesAhead": 2,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "master(origin/master) ahead=2 behind=0",
+          "tracked-gone(origin/tracked-gone) ahead=0 behind=0"
+        ],
+        "LooseObjects": 7,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "NotRun",
+        "FsckIssues": [],
+        "LargeBlobCount": null,
+        "MaxBlobBytes": null,
+        "TopLargeBlobs": null,
+        "SecretFindingCount": 0,
+        "SecretFindings": [],
+        "HotspotTopFiles": [
+          "README.md(1)",
+          "merged.txt(1)"
+        ],
+        "HotspotScore": 1,
+        "HasReadme": true,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 1,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "None",
+        "LFSMissing": [],
+        "SubmoduleCount": 0,
+        "SubmoduleIssues": [],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 7,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 1,
+        "RemoteUrls": [
+          "origin=C:\\\\Users\\\\user\\\\.dsh\\\\dsh-temptask\\\\2026-11-24-19-19-16\\\\tests\\\\fixtures\\\\origin.git"
+        ],
+        "RemoteUrlIssues": [],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": "refs/remotes/origin/master",
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": null,
+        "SubmoduleUninitialized": 0,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [],
+        "IndexLockPresent": false
+      }
+    },
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head",
+      "name": "broken-head",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "Low",
+      "riskScore": 10,
+      "dimensionsRun": "L1",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 852,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "DIRTY_WORKTREE",
+          "severity": "info",
+          "dimension": "D2",
+          "message": "工作区有 1 个变更文件（未跟踪 1）"
+        },
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": null,
+            "LastCommitDate": null,
+            "DaysSinceLastCommit": null,
+            "ActivityStatus": "Empty"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Dirty",
+            "DirtyFileCount": 1,
+            "UntrackedCount": 1,
+            "StashCount": 0
+          },
+          "issues": [
+            {
+              "code": "DIRTY_WORKTREE",
+              "severity": "info",
+              "dimension": "D2",
+              "message": "工作区有 1 个变更文件（未跟踪 1）"
+            }
+          ]
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 1,
+            "DanglingBranchCount": 0,
+            "DanglingBranches": [],
+            "BranchesNoUpstream": [
+              "master"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": []
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NoUpstream",
+            "BranchesAhead": 0,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "所有本地分支均未设置上游"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 3,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "NotRun",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LargeBlobCount": null,
+            "MaxBlobBytes": null,
+            "TopLargeBlobs": null
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 0,
+            "SecretFindings": []
+          },
+          "issues": []
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [],
+            "HotspotScore": 0
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": true,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 1
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "None",
+            "LFSMissing": [],
+            "SubmoduleCount": 0,
+            "SubmoduleIssues": []
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 1,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 0,
+            "RemoteUrls": [],
+            "RemoteUrlIssues": []
+          },
+          "issues": []
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": null
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LFSPointerIssues": null
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 0,
+            "SubmoduleDrifted": 0
+          },
+          "issues": []
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": []
+          },
+          "issues": []
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": false
+          },
+          "issues": []
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "Low",
+        "RiskScore": 10,
+        "DimensionsRun": "L1",
+        "FromCache": false,
+        "ElapsedMs": 852,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": null,
+        "LastCommitDate": null,
+        "DaysSinceLastCommit": null,
+        "ActivityStatus": "Empty",
+        "DirtyStatus": "Dirty",
+        "DirtyFileCount": 1,
+        "UntrackedCount": 1,
+        "StashCount": 0,
+        "BranchCount": 1,
+        "DanglingBranchCount": 0,
+        "DanglingBranches": [],
+        "BranchesNoUpstream": [
+          "master"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NoUpstream",
+        "BranchesAhead": 0,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "所有本地分支均未设置上游"
+        ],
+        "LooseObjects": 3,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "NotRun",
+        "FsckIssues": [],
+        "LargeBlobCount": null,
+        "MaxBlobBytes": null,
+        "TopLargeBlobs": null,
+        "SecretFindingCount": 0,
+        "SecretFindings": [],
+        "HotspotTopFiles": [],
+        "HotspotScore": 0,
+        "HasReadme": true,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 1,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "None",
+        "LFSMissing": [],
+        "SubmoduleCount": 0,
+        "SubmoduleIssues": [],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\broken-head"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 1,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 0,
+        "RemoteUrls": [],
+        "RemoteUrlIssues": [],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": null,
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": null,
+        "SubmoduleUninitialized": 0,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [],
+        "IndexLockPresent": false
+      }
+    },
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash",
+      "name": "dirty-stash",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "Low",
+      "riskScore": 20,
+      "dimensionsRun": "L1",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 2334,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "DIRTY_WORKTREE",
+          "severity": "info",
+          "dimension": "D2",
+          "message": "工作区有 1 个变更文件（未跟踪 1）"
+        },
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        },
+        {
+          "code": "INDEX_LOCK",
+          "severity": "medium",
+          "dimension": "D24",
+          "message": "存在 index.lock 残留（可能有中断的 git 操作）"
+        }
+      ],
+      "warnings": [
+        "存在 index.lock 残留"
+      ],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": 1795710264,
+            "LastCommitDate": "2026-11-26T16:24:24",
+            "DaysSinceLastCommit": 0,
+            "ActivityStatus": "Active"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Dirty",
+            "DirtyFileCount": 1,
+            "UntrackedCount": 1,
+            "StashCount": 1
+          },
+          "issues": [
+            {
+              "code": "DIRTY_WORKTREE",
+              "severity": "info",
+              "dimension": "D2",
+              "message": "工作区有 1 个变更文件（未跟踪 1）"
+            }
+          ]
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 1,
+            "DanglingBranchCount": 0,
+            "DanglingBranches": [],
+            "BranchesNoUpstream": [
+              "master"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": []
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NoUpstream",
+            "BranchesAhead": 0,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "所有本地分支均未设置上游"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 7,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "NotRun",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LargeBlobCount": null,
+            "MaxBlobBytes": null,
+            "TopLargeBlobs": null
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 0,
+            "SecretFindings": []
+          },
+          "issues": []
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [
+              "README.md(1)"
+            ],
+            "HotspotScore": 1
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": true,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 1
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "None",
+            "LFSMissing": [],
+            "SubmoduleCount": 0,
+            "SubmoduleIssues": []
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 2,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 0,
+            "RemoteUrls": [],
+            "RemoteUrlIssues": []
+          },
+          "issues": []
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": null
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LFSPointerIssues": null
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 0,
+            "SubmoduleDrifted": 0
+          },
+          "issues": []
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": []
+          },
+          "issues": []
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": true
+          },
+          "issues": [
+            {
+              "code": "INDEX_LOCK",
+              "severity": "medium",
+              "dimension": "D24",
+              "message": "存在 index.lock 残留（可能有中断的 git 操作）"
+            }
+          ]
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "Low",
+        "RiskScore": 20,
+        "DimensionsRun": "L1",
+        "FromCache": false,
+        "ElapsedMs": 2334,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [
+          "存在 index.lock 残留"
+        ],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": 1795710264,
+        "LastCommitDate": "2026-11-26T16:24:24",
+        "DaysSinceLastCommit": 0,
+        "ActivityStatus": "Active",
+        "DirtyStatus": "Dirty",
+        "DirtyFileCount": 1,
+        "UntrackedCount": 1,
+        "StashCount": 1,
+        "BranchCount": 1,
+        "DanglingBranchCount": 0,
+        "DanglingBranches": [],
+        "BranchesNoUpstream": [
+          "master"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NoUpstream",
+        "BranchesAhead": 0,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "所有本地分支均未设置上游"
+        ],
+        "LooseObjects": 7,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "NotRun",
+        "FsckIssues": [],
+        "LargeBlobCount": null,
+        "MaxBlobBytes": null,
+        "TopLargeBlobs": null,
+        "SecretFindingCount": 0,
+        "SecretFindings": [],
+        "HotspotTopFiles": [
+          "README.md(1)"
+        ],
+        "HotspotScore": 1,
+        "HasReadme": true,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 1,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "None",
+        "LFSMissing": [],
+        "SubmoduleCount": 0,
+        "SubmoduleIssues": [],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 2,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 0,
+        "RemoteUrls": [],
+        "RemoteUrlIssues": [],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": null,
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": null,
+        "SubmoduleUninitialized": 0,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [],
+        "IndexLockPresent": true
+      }
+    },
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal",
+      "name": "normal",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "Low",
+      "riskScore": 10,
+      "dimensionsRun": "L1",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 2243,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": 1795710263,
+            "LastCommitDate": "2026-11-26T16:24:23",
+            "DaysSinceLastCommit": 0,
+            "ActivityStatus": "Active"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Clean",
+            "DirtyFileCount": 0,
+            "UntrackedCount": 0,
+            "StashCount": 0
+          },
+          "issues": []
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 1,
+            "DanglingBranchCount": 0,
+            "DanglingBranches": [],
+            "BranchesNoUpstream": [
+              "master"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": []
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NoUpstream",
+            "BranchesAhead": 0,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "所有本地分支均未设置上游"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 3,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "NotRun",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LargeBlobCount": null,
+            "MaxBlobBytes": null,
+            "TopLargeBlobs": null
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 0,
+            "SecretFindings": []
+          },
+          "issues": []
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [
+              "README.md(1)"
+            ],
+            "HotspotScore": 1
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": true,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 1
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "None",
+            "LFSMissing": [],
+            "SubmoduleCount": 0,
+            "SubmoduleIssues": []
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 1,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 0,
+            "RemoteUrls": [],
+            "RemoteUrlIssues": []
+          },
+          "issues": []
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": null
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LFSPointerIssues": null
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 0,
+            "SubmoduleDrifted": 0
+          },
+          "issues": []
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": []
+          },
+          "issues": []
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": false
+          },
+          "issues": []
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "Low",
+        "RiskScore": 10,
+        "DimensionsRun": "L1",
+        "FromCache": false,
+        "ElapsedMs": 2243,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": 1795710263,
+        "LastCommitDate": "2026-11-26T16:24:23",
+        "DaysSinceLastCommit": 0,
+        "ActivityStatus": "Active",
+        "DirtyStatus": "Clean",
+        "DirtyFileCount": 0,
+        "UntrackedCount": 0,
+        "StashCount": 0,
+        "BranchCount": 1,
+        "DanglingBranchCount": 0,
+        "DanglingBranches": [],
+        "BranchesNoUpstream": [
+          "master"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NoUpstream",
+        "BranchesAhead": 0,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "所有本地分支均未设置上游"
+        ],
+        "LooseObjects": 3,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "NotRun",
+        "FsckIssues": [],
+        "LargeBlobCount": null,
+        "MaxBlobBytes": null,
+        "TopLargeBlobs": null,
+        "SecretFindingCount": 0,
+        "SecretFindings": [],
+        "HotspotTopFiles": [
+          "README.md(1)"
+        ],
+        "HotspotScore": 1,
+        "HasReadme": true,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 1,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "None",
+        "LFSMissing": [],
+        "SubmoduleCount": 0,
+        "SubmoduleIssues": [],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\normal"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 1,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 0,
+        "RemoteUrls": [],
+        "RemoteUrlIssues": [],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": null,
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": null,
+        "SubmoduleUninitialized": 0,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [],
+        "IndexLockPresent": false
+      }
+    },
+    {
+      "path": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken",
+      "name": "submodule-broken",
+      "gitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken\\.git",
+      "repoKind": "Normal",
+      "riskLevel": "Low",
+      "riskScore": 18,
+      "dimensionsRun": "L1",
+      "dimensionsRunIds": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D7",
+        "D8",
+        "D9",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14",
+        "D15",
+        "D16",
+        "D17",
+        "D18",
+        "D19",
+        "D20",
+        "D22",
+        "D23",
+        "D24"
+      ],
+      "status": "ok",
+      "skipped": false,
+      "skipReason": null,
+      "fromCache": false,
+      "elapsedMs": 5407,
+      "dimTotal": 20,
+      "dimFailCount": 0,
+      "issues": [
+        {
+          "code": "DIRTY_WORKTREE",
+          "severity": "info",
+          "dimension": "D2",
+          "message": "工作区有 2 个变更文件（未跟踪 2）"
+        },
+        {
+          "code": "MISSING_LICENSE",
+          "severity": "info",
+          "dimension": "D9",
+          "message": "根目录缺少 LICENSE"
+        },
+        {
+          "code": "CONFIG_LAYER_CONFLICT",
+          "severity": "medium",
+          "dimension": "D17",
+          "message": "配置分层冲突：core.symlinks"
+        },
+        {
+          "code": "SUBMODULE_NOT_INITIALIZED",
+          "severity": "medium",
+          "dimension": "D22",
+          "message": "1 个子模块未初始化"
+        }
+      ],
+      "warnings": [],
+      "errors": [],
+      "dimensions": {
+        "D1": {
+          "id": "D1",
+          "name": "活跃度（僵尸/陈旧）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LastCommitUnix": 1795710269,
+            "LastCommitDate": "2026-11-26T16:24:29",
+            "DaysSinceLastCommit": 0,
+            "ActivityStatus": "Active"
+          },
+          "issues": []
+        },
+        "D2": {
+          "id": "D2",
+          "name": "工作区脏状态/Stash",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DirtyStatus": "Dirty",
+            "DirtyFileCount": 2,
+            "UntrackedCount": 2,
+            "StashCount": 0
+          },
+          "issues": [
+            {
+              "code": "DIRTY_WORKTREE",
+              "severity": "info",
+              "dimension": "D2",
+              "message": "工作区有 2 个变更文件（未跟踪 2）"
+            }
+          ]
+        },
+        "D3": {
+          "id": "D3",
+          "name": "悬置/已合并未删分支",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "BranchCount": 1,
+            "DanglingBranchCount": 0,
+            "DanglingBranches": [],
+            "BranchesNoUpstream": [
+              "master"
+            ],
+            "MergedBranchCount": 0,
+            "MergedButNotDeleted": []
+          },
+          "issues": []
+        },
+        "D4": {
+          "id": "D4",
+          "name": "本地/远程同步",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SyncStatus": "NoUpstream",
+            "BranchesAhead": 0,
+            "BranchesBehind": 0,
+            "SyncDetail": [
+              "所有本地分支均未设置上游"
+            ]
+          },
+          "issues": []
+        },
+        "D5": {
+          "id": "D5",
+          "name": "对象库完整性/体积",
+          "phase": "L1+L2",
+          "ran": true,
+          "fields": {
+            "LooseObjects": 3,
+            "InPack": 0,
+            "PackCount": 0,
+            "SizePackMB": 0.0,
+            "PrunePackable": 0,
+            "GarbageMB": 0.0,
+            "FsckStatus": "NotRun",
+            "FsckIssues": []
+          },
+          "issues": []
+        },
+        "D6": {
+          "id": "D6",
+          "name": "历史大文件",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LargeBlobCount": null,
+            "MaxBlobBytes": null,
+            "TopLargeBlobs": null
+          },
+          "issues": []
+        },
+        "D7": {
+          "id": "D7",
+          "name": "敏感信息泄露（工作区）",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SecretFindingCount": 0,
+            "SecretFindings": []
+          },
+          "issues": []
+        },
+        "D8": {
+          "id": "D8",
+          "name": "代码热点",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HotspotTopFiles": [
+              "README.md(1)"
+            ],
+            "HotspotScore": 1
+          },
+          "issues": []
+        },
+        "D9": {
+          "id": "D9",
+          "name": "项目卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasReadme": true,
+            "HasLicense": false,
+            "HasGitignore": false,
+            "HygieneScore": 1
+          },
+          "issues": [
+            {
+              "code": "MISSING_LICENSE",
+              "severity": "info",
+              "dimension": "D9",
+              "message": "根目录缺少 LICENSE"
+            }
+          ]
+        },
+        "D10": {
+          "id": "D10",
+          "name": "LFS/子模块",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "LFSTrackedCount": 0,
+            "LFSStatus": "None",
+            "LFSMissing": [],
+            "SubmoduleCount": 1,
+            "SubmoduleIssues": [
+              "-1111111111111111111111111111111111111111 sub"
+            ]
+          },
+          "issues": []
+        },
+        "D11": {
+          "id": "D11",
+          "name": "游离 HEAD/工作树",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "Detached": false,
+            "WorktreeCount": 1,
+            "Worktrees": [
+              "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken"
+            ]
+          },
+          "issues": []
+        },
+        "D12": {
+          "id": "D12",
+          "name": "浅克隆/部分克隆",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IsShallow": false,
+            "IsPromisor": false,
+            "PartialCloneFilter": null,
+            "CloneCompleteness": "Full"
+          },
+          "issues": []
+        },
+        "D13": {
+          "id": "D13",
+          "name": "replace-refs/grafts",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReplaceRefCount": 0,
+            "HasGrafts": false,
+            "HasCommitGraph": false
+          },
+          "issues": []
+        },
+        "D14": {
+          "id": "D14",
+          "name": "对象库 alternates",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HasAlternates": false,
+            "AlternatesTarget": null
+          },
+          "issues": []
+        },
+        "D15": {
+          "id": "D15",
+          "name": "reflog/gc 状态",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ReflogCount": 1,
+            "GcAuto": null,
+            "GcAutoDelta": null,
+            "ReflogBloat": null
+          },
+          "issues": []
+        },
+        "D16": {
+          "id": "D16",
+          "name": "Hooks 异常",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "HookCount": 0,
+            "HooksPath": null,
+            "HookIssues": []
+          },
+          "issues": []
+        },
+        "D17": {
+          "id": "D17",
+          "name": "配置分层冲突",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigLayerCount": 4,
+            "ConfigConflicts": [
+              "core.symlinks"
+            ]
+          },
+          "issues": [
+            {
+              "code": "CONFIG_LAYER_CONFLICT",
+              "severity": "medium",
+              "dimension": "D17",
+              "message": "配置分层冲突：core.symlinks"
+            }
+          ]
+        },
+        "D18": {
+          "id": "D18",
+          "name": "远程 URL 卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "RemoteCount": 0,
+            "RemoteUrls": [],
+            "RemoteUrlIssues": []
+          },
+          "issues": []
+        },
+        "D19": {
+          "id": "D19",
+          "name": "默认分支漂移",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "DefaultBranchDrift": "NotChecked",
+            "RemoteHeadTarget": null
+          },
+          "issues": []
+        },
+        "D20": {
+          "id": "D20",
+          "name": "标签卫生",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "TagCount": 0,
+            "AnnotatedTagCount": 0,
+            "LightweightTagCount": 0
+          },
+          "issues": []
+        },
+        "D21": {
+          "id": "D21",
+          "name": "LFS 指针完整性",
+          "phase": "L2",
+          "ran": false,
+          "fields": {
+            "LFSPointerIssues": null
+          },
+          "issues": []
+        },
+        "D22": {
+          "id": "D22",
+          "name": "子模块游离/未初始化",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "SubmoduleUninitialized": 1,
+            "SubmoduleDrifted": 0
+          },
+          "issues": [
+            {
+              "code": "SUBMODULE_NOT_INITIALIZED",
+              "severity": "medium",
+              "dimension": "D22",
+              "message": "1 个子模块未初始化"
+            }
+          ]
+        },
+        "D23": {
+          "id": "D23",
+          "name": "仓库配置密钥",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "ConfigSecretFindings": []
+          },
+          "issues": []
+        },
+        "D24": {
+          "id": "D24",
+          "name": "index.lock 残留",
+          "phase": "L1",
+          "ran": true,
+          "fields": {
+            "IndexLockPresent": false
+          },
+          "issues": []
+        }
+      },
+      "fields": {
+        "RepoPath": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken",
+        "RepoRoot": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken",
+        "GitDir": "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken\\.git",
+        "RepoKind": "Normal",
+        "RiskLevel": "Low",
+        "RiskScore": 18,
+        "DimensionsRun": "L1",
+        "FromCache": false,
+        "ElapsedMs": 5407,
+        "Skipped": false,
+        "SkipReason": null,
+        "Errors": [],
+        "Warnings": [],
+        "DimFailCount": 0,
+        "DimTotal": 20,
+        "LastCommitUnix": 1795710269,
+        "LastCommitDate": "2026-11-26T16:24:29",
+        "DaysSinceLastCommit": 0,
+        "ActivityStatus": "Active",
+        "DirtyStatus": "Dirty",
+        "DirtyFileCount": 2,
+        "UntrackedCount": 2,
+        "StashCount": 0,
+        "BranchCount": 1,
+        "DanglingBranchCount": 0,
+        "DanglingBranches": [],
+        "BranchesNoUpstream": [
+          "master"
+        ],
+        "MergedBranchCount": 0,
+        "MergedButNotDeleted": [],
+        "SyncStatus": "NoUpstream",
+        "BranchesAhead": 0,
+        "BranchesBehind": 0,
+        "SyncDetail": [
+          "所有本地分支均未设置上游"
+        ],
+        "LooseObjects": 3,
+        "InPack": 0,
+        "PackCount": 0,
+        "SizePackMB": 0.0,
+        "PrunePackable": 0,
+        "GarbageMB": 0.0,
+        "FsckStatus": "NotRun",
+        "FsckIssues": [],
+        "LargeBlobCount": null,
+        "MaxBlobBytes": null,
+        "TopLargeBlobs": null,
+        "SecretFindingCount": 0,
+        "SecretFindings": [],
+        "HotspotTopFiles": [
+          "README.md(1)"
+        ],
+        "HotspotScore": 1,
+        "HasReadme": true,
+        "HasLicense": false,
+        "HasGitignore": false,
+        "HygieneScore": 1,
+        "LFSTrackedCount": 0,
+        "LFSStatus": "None",
+        "LFSMissing": [],
+        "SubmoduleCount": 1,
+        "SubmoduleIssues": [
+          "-1111111111111111111111111111111111111111 sub"
+        ],
+        "Detached": false,
+        "WorktreeCount": 1,
+        "Worktrees": [
+          "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken"
+        ],
+        "IsShallow": false,
+        "IsPromisor": false,
+        "PartialCloneFilter": null,
+        "CloneCompleteness": "Full",
+        "ReplaceRefCount": 0,
+        "HasGrafts": false,
+        "HasCommitGraph": false,
+        "HasAlternates": false,
+        "AlternatesTarget": null,
+        "ReflogCount": 1,
+        "GcAuto": null,
+        "GcAutoDelta": null,
+        "ReflogBloat": null,
+        "HookCount": 0,
+        "HooksPath": null,
+        "HookIssues": [],
+        "ConfigLayerCount": 4,
+        "ConfigConflicts": [
+          "core.symlinks"
+        ],
+        "RemoteCount": 0,
+        "RemoteUrls": [],
+        "RemoteUrlIssues": [],
+        "DefaultBranchDrift": "NotChecked",
+        "RemoteHeadTarget": null,
+        "TagCount": 0,
+        "AnnotatedTagCount": 0,
+        "LightweightTagCount": 0,
+        "LFSPointerIssues": null,
+        "SubmoduleUninitialized": 1,
+        "SubmoduleDrifted": 0,
+        "ConfigSecretFindings": [],
+        "IndexLockPresent": false
+      }
+    }
+  ],
+  "dimensionLegend": [
+    {
+      "id": "D1",
+      "name": "活跃度（僵尸/陈旧）",
+      "level": "L1",
+      "badWhen": "超过 StaleDays 天无提交 → Stale；超过 ZombieDays 天 → Zombie"
+    },
+    {
+      "id": "D2",
+      "name": "工作区脏状态/Stash",
+      "level": "L1",
+      "badWhen": "工作区有未提交改动（Dirty）或有 stash 堆积"
+    },
+    {
+      "id": "D3",
+      "name": "悬置/已合并未删分支",
+      "level": "L1",
+      "badWhen": "存在上游已删除（gone）的分支，或已合并进默认分支却未删除的分支"
+    },
+    {
+      "id": "D4",
+      "name": "本地/远程同步",
+      "level": "L1",
+      "badWhen": "本地与上游分叉（Diverged）、落后过多，或分支无上游"
+    },
+    {
+      "id": "D5",
+      "name": "对象库完整性/体积",
+      "level": "L1+L2",
+      "badWhen": "fsck 报损坏/异常，或对象库体积/垃圾对象过多"
+    },
+    {
+      "id": "D6",
+      "name": "历史大文件",
+      "level": "L2",
+      "badWhen": "历史中存在超过 LargeBlobMB 的大文件（仅 L2）"
+    },
+    {
+      "id": "D7",
+      "name": "敏感信息泄露（工作区）",
+      "level": "L1",
+      "badWhen": "工作区文件中命中敏感信息规则（仅输出脱敏指纹）"
+    },
+    {
+      "id": "D8",
+      "name": "代码热点",
+      "level": "L1",
+      "badWhen": "单个文件变更次数异常集中，提示耦合或生成物入库"
+    },
+    {
+      "id": "D9",
+      "name": "项目卫生",
+      "level": "L1",
+      "badWhen": "缺少 README / LICENSE / .gitignore 等基础卫生文件"
+    },
+    {
+      "id": "D10",
+      "name": "LFS/子模块",
+      "level": "L1",
+      "badWhen": "LFS 对象缺失，或子模块存在未初始化/游离"
+    },
+    {
+      "id": "D11",
+      "name": "游离 HEAD/工作树",
+      "level": "L1",
+      "badWhen": "HEAD 处于游离状态，或存在失效关联工作树"
+    },
+    {
+      "id": "D12",
+      "name": "浅克隆/部分克隆",
+      "level": "L1",
+      "badWhen": "浅克隆或缺对象的部分克隆（promisor），历史不完整"
+    },
+    {
+      "id": "D13",
+      "name": "replace-refs/grafts",
+      "level": "L1",
+      "badWhen": "存在 replace-refs 或 grafts，历史被改写"
+    },
+    {
+      "id": "D14",
+      "name": "对象库 alternates",
+      "level": "L1",
+      "badWhen": "对象库通过 alternates 引用外部路径，仓库不自包含"
+    },
+    {
+      "id": "D15",
+      "name": "reflog/gc 状态",
+      "level": "L1",
+      "badWhen": "reflog 膨胀或 gc 配置会阻止自动回收"
+    },
+    {
+      "id": "D16",
+      "name": "Hooks 异常",
+      "level": "L1",
+      "badWhen": "存在自定义 hooks 或 hooksPath 指向异常"
+    },
+    {
+      "id": "D17",
+      "name": "配置分层冲突",
+      "level": "L1",
+      "badWhen": "多层 git config 之间同键冲突"
+    },
+    {
+      "id": "D18",
+      "name": "远程 URL 卫生",
+      "level": "L1",
+      "badWhen": "远程 URL 内联凭据，或远程配置异常"
+    },
+    {
+      "id": "D19",
+      "name": "默认分支漂移",
+      "level": "L1",
+      "badWhen": "远程默认分支与本地默认分支漂移（需 -CheckRemoteHead）"
+    },
+    {
+      "id": "D20",
+      "name": "标签卫生",
+      "level": "L1",
+      "badWhen": "标签数量异常或存在轻量标签混用"
+    },
+    {
+      "id": "D21",
+      "name": "LFS 指针完整性",
+      "level": "L2",
+      "badWhen": "LFS 指针文件内容损坏或对象未上传（仅 L2）"
+    },
+    {
+      "id": "D22",
+      "name": "子模块游离/未初始化",
+      "level": "L1",
+      "badWhen": "子模块未初始化或指向的 commit 漂移"
+    },
+    {
+      "id": "D23",
+      "name": "仓库配置密钥",
+      "level": "L1",
+      "badWhen": ".git/config 中存放凭据或改写配置"
+    },
+    {
+      "id": "D24",
+      "name": "index.lock 残留",
+      "level": "L1",
+      "badWhen": "存在 .git/index.lock 残留，提示上次 git 操作非正常结束"
+    }
+  ],
+  "skipped": []
+}

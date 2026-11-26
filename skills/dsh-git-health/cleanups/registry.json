@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1.0",
+  "description": "清理组件注册表 —— 唯一的注册事实源。顺序按 order 升序执行（幂等安全者先行）。语义参照 git maintenance run --task 的 task registry。",
+  "tasks": [
+    {
+      "id": "PruneGoneRefs",
+      "file": "CleanUp.PruneGoneRefs.ps1",
+      "order": 10,
+      "tier": "T1",
+      "enabled": true,
+      "summary": "剪除上游已删除（gone）的远程跟踪引用，before 记录 ref→sha 表以便逐个复原"
+    },
+    {
+      "id": "RemoveMergedBranches",
+      "file": "CleanUp.RemoveMergedBranches.ps1",
+      "order": 20,
+      "tier": "T1",
+      "enabled": true,
+      "summary": "删除已合并进默认分支的本地分支（仅 -d 语义），未合并分支绝不动"
+    },
+    {
+      "id": "ReattachDetachedHead",
+      "file": "CleanUp.ReattachDetachedHead.ps1",
+      "order": 30,
+      "tier": "T1",
+      "enabled": true,
+      "summary": "游离 HEAD 切回默认分支，before 记录原 HEAD sha 以便复原"
+    },
+    {
+      "id": "SubmoduleSync",
+      "file": "CleanUp.SubmoduleSync.ps1",
+      "order": 40,
+      "tier": "T1",
+      "enabled": true,
+      "summary": "同步并初始化子模块，before 记录各子模块 gitlink sha"
+    },
+    {
+      "id": "LfsFetch",
+      "file": "CleanUp.LfsFetch.ps1",
+      "order": 50,
+      "tier": "T1",
+      "enabled": true,
+      "summary": "拉取缺失的 LFS 对象（纯增量下载，幂等，reversible=na）"
+    },
+    {
+      "id": "IndexLockRemove",
+      "file": "CleanUp.IndexLockRemove.ps1",
+      "order": 60,
+      "tier": "T2",
+      "enabled": true,
+      "summary": "清除陈旧 index.lock（先验龄，不足 MinIndexLockAgeMin 拒绝；锁文件先入隔离区）"
+    },
+    {
+      "id": "QuarantineHooks",
+      "file": "CleanUp.QuarantineHooks.ps1",
+      "order": 70,
+      "tier": "T2",
+      "enabled": true,
+      "summary": "把可疑 hooks 移入 .git/hooks-quarantine/（不删除），可原样移回"
+    },
+    {
+      "id": "StashToBundle",
+      "file": "CleanUp.StashToBundle.ps1",
+      "order": 80,
+      "tier": "T2",
+      "enabled": true,
+      "summary": "把 stash 打包成 ref+patch 存入隔离区，便于事后恢复"
+    },
+    {
+      "id": "RedactUrlCredential",
+      "file": "CleanUp.RedactUrlCredential.ps1",
+      "order": 90,
+      "tier": "T2",
+      "enabled": true,
+      "summary": "移除 remote.*.url 中的内联凭据，原文备份进隔离区（不进报告）"
+    },
+    {
+      "id": "GcUnreachable",
+      "file": "CleanUp.GcUnreachable.ps1",
+      "order": 100,
+      "tier": "T3",
+      "enabled": true,
+      "summary": "回收不可达对象 —— 必须先全量 bundle 镜像并校验，失败即拒绝执行（T3 不可逆）"
+    }
+  ]
+}
