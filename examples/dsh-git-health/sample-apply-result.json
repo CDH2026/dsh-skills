@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0",
-  "runId": "20261127-012549",
+  "runId": "20261127-201546",
   "toolVersion": "2.0.0",
-  "planDigest": "10c789d9da6fba143bf666afad958f241d2dea5784355c5ec3aa851a9b7b6904",
-  "startedAt": "2026-11-27T01:27:05",
-  "finishedAt": "2026-11-27T01:27:15",
+  "planDigest": "6eb8b5851a3f500be9b518d86d32c2840c0cc0387adf278f205eda12be8190ee",
+  "startedAt": "2026-11-27T20:17:07",
+  "finishedAt": "2026-11-27T20:17:19",
   "circuitTripped": false,
   "crashRecovery": [],
   "summary": {
     "repos": 4,
     "actions": 5,
-    "committed": 4,
+    "committed": 3,
     "noop": 0,
-    "skipped_locked": 0,
+    "skipped_locked": 1,
     "skipped_capability": 0,
     "drift": 0,
     "compensated": 0,
@@ -30,9 +30,9 @@
           "taskId": "RemoveMergedBranches",
           "state": "committed",
           "before": {
-            "feature-no-upstream": "def49ba24b515d628106b606bb9f1fce0297eec1",
-            "merged-branch": "288f423a5c0d46d58c762d079ede18c0b4719e13",
-            "tracked-gone": "def49ba24b515d628106b606bb9f1fce0297eec1"
+            "feature-no-upstream": "97b6d25d170f8f5b168a2e63c2946b014df28d46",
+            "merged-branch": "b49cdc221c4732695698b062cd5a4f938505259c",
+            "tracked-gone": "97b6d25d170f8f5b168a2e63c2946b014df28d46"
           },
           "after": {
             "deleted": [
@@ -80,7 +80,7 @@
           "undoCommands": [],
           "error": {
             "code": "GIT_FAIL",
-            "msg": "submodule update 失败：Submodule 'sub' (https://example.invalid/sub.git) registered for path 'sub'\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': CONNECT tunnel failed, response 502\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub'. Retry scheduled\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': CONNECT tunnel failed, response 502\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub' a second time, aborting\n"
+            "msg": "submodule update 失败：Submodule 'sub' (https://example.invalid/sub.git) registered for path 'sub'\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': Could not resolve host: example.invalid\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub'. Retry scheduled\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': Could not resolve host: example.invalid\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub' a second time, aborting\n"
           },
           "manualSteps": []
         }
@@ -88,7 +88,7 @@
       "restored": [],
       "error": {
         "code": "GIT_FAIL",
-        "msg": "submodule update 失败：Submodule 'sub' (https://example.invalid/sub.git) registered for path 'sub'\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': CONNECT tunnel failed, response 502\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub'. Retry scheduled\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': CONNECT tunnel failed, response 502\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub' a second time, aborting\n"
+        "msg": "submodule update 失败：Submodule 'sub' (https://example.invalid/sub.git) registered for path 'sub'\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': Could not resolve host: example.invalid\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub'. Retry scheduled\nCloning into 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub'...\nfatal: unable to access 'https://example.invalid/sub.git/': Could not resolve host: example.invalid\nfatal: clone of 'https://example.invalid/sub.git' into submodule path 'C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos/submodule-broken/sub' failed\nFailed to clone 'sub' a second time, aborting\n"
       }
     },
     {
@@ -99,17 +99,14 @@
         {
           "actionId": "IndexLockRemove-0003",
           "taskId": "IndexLockRemove",
-          "state": "committed",
+          "state": "skipped_locked",
           "before": {
             "lockPath": "C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock",
-            "ageMinutes": 62.3,
+            "ageMinutes": 27.0,
             "sha256": "66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846",
             "bytes": 6
           },
-          "after": {
-            "quarantinedAs": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\IndexLockRemove-0003__index.lock",
-            "sha256": "66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846"
-          },
+          "after": null,
           "commands": [
             "MoveToQuarantine 'C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock'",
             "Remove-Item 'C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock'"
@@ -127,8 +124,8 @@
               {
                 "index": 0,
                 "ref": "stash@{0}",
-                "sha": "f4b250c8fd0edac1773d86b7e48a71a563093e9c",
-                "message": "WIP on master: f3af0e1 init"
+                "sha": "059107493bd04c0c9b34bfe621c461c1a4e7f540",
+                "message": "WIP on master: 66786df init"
               }
             ]
           },
@@ -137,12 +134,12 @@
               "refs/health-archive/stash-0"
             ],
             "patchFiles": [
-              "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\stash-0.patch"
+              "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-201546\\stash-0.patch"
             ]
           },
           "commands": [
-            "git update-ref refs/health-archive/stash-0 f4b250c8fd0edac1773d86b7e48a71a563093e9c",
-            "git stash show -p f4b250c8fd0edac1773d86b7e48a71a563093e9c > <quarantine>/stash-0.patch"
+            "git update-ref refs/health-archive/stash-0 059107493bd04c0c9b34bfe621c461c1a4e7f540",
+            "git stash show -p 059107493bd04c0c9b34bfe621c461c1a4e7f540 > <quarantine>/stash-0.patch"
           ],
           "undoCommands": [],
           "error": null,
@@ -173,7 +170,7 @@
             "masked": [
               "https://***@example.invalid/repo.git"
             ],
-            "backup": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\urlcredential-RedactUrlCredential-0005.backup.json"
+            "backup": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-201546\\urlcredential-RedactUrlCredential-0005.backup.json"
           },
           "commands": [
             "git config --local --replace-all remote.origin.url 'https://example.invalid/repo.git'"
@@ -188,7 +185,7 @@
     }
   ],
   "rollback": {
-    "script": "rollback-20261127-012549.ps1",
+    "script": "rollback-20261127-201546.ps1",
     "actions": [
       "RemoveMergedBranches-0001",
       "SubmoduleSync-0002",
@@ -196,11 +193,11 @@
       "StashToBundle-0004",
       "RedactUrlCredential-0005"
     ],
-    "scriptPath": "C:\\tmp\\sample-run\\20261127-012418\\rollback-20261127-012549.ps1"
+    "scriptPath": "C:\\tmp\\sample-v2\\20261127-201407\\rollback-20261127-201546.ps1"
   },
   "quarantine": {
-    "dir": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549",
-    "manifest": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012549\\manifest.json",
+    "dir": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-201546",
+    "manifest": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-201546\\manifest.json",
     "retentionDays": 14
   }
 }

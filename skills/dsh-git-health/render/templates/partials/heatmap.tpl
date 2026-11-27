@@ -1,41 +1,30 @@
 {{#heatmap}}
 <details class="sect" {{#open}}open{{/open}}>
   <summary>
-    <h2>仓库 × 维度热力矩阵</h2>
-    <span class="hint">4 档强度（小块=1、中块=2、大块=3+，色块之外还有大小差异，黑白打印可判读）</span>
-    <span class="count">{{shownCount}} / {{totalCount}} 个仓库</span>
+    <h2>{{summaryLine}}</h2>
+    <span class="count">{{barCount}} 个</span>
   </summary>
   <div class="sect-body">
+    {{#hasBars}}
+    <div class="barchart" role="img" aria-label="{{purpose}}">
+      {{#bars}}
+      <div class="barrow">
+        <span class="barname" title="{{aria}}"><span aria-hidden="true">{{riskSym}}</span> {{repoId}}</span>
+        <span class="bartrack"><span class="barfill" style="width:{{widthPct}}%"></span></span>
+        <span class="barval">{{label}}</span>
+      </div>
+      {{/bars}}
+    </div>
+    {{/hasBars}}
+    {{^hasBars}}<p class="none">所有仓库都没有命中问题。</p>{{/hasBars}}
     {{#truncated}}
-    <div class="bannerline">为避免横向溢出，矩阵只呈现风险分最高的 {{shownCount}} 个仓库；另有 {{hiddenCount}} 个见下方明细表。</div>
+    <p class="foldline">只呈现问题最多的 {{barCount}} 个仓库，其余见下方仓库明细。</p>
     {{/truncated}}
-    {{#hasRows}}
-    <div class="tablewrap">
-      <table class="grid heat">
-        <caption>每格是一个仓库在一个维度上的问题命中数；格内不放数字，数值由“问题合计”列承载，每格 aria-label 给出完整描述。</caption>
-        <thead>
-          <tr>
-            <th scope="col">仓库</th>
-            {{#dims}}<th scope="col" class="num">{{id}}</th>{{/dims}}
-            <th scope="col" class="num">问题合计</th>
-          </tr>
-        </thead>
-        <tbody>
-          {{#rows}}
-          <tr>
-            <th scope="row" class="repocol" title="{{repoPath}}"><span aria-hidden="true">{{riskSym}}</span> {{repoId}}</th>
-            {{#cells}}<td class="hc"><span class="dot {{dotCls}}" role="img" aria-label="{{ara}}">{{sym}}</span></td>{{/cells}}
-            <td class="num">{{issueTotalText}}</td>
-          </tr>
-          {{/rows}}
-        </tbody>
-      </table>
-    </div>
-    <div class="legend">
-      {{#legend}}<span class="item"><span class="dot {{cls}}" aria-hidden="true">{{sym}}</span>{{label}}</span>{{/legend}}
-    </div>
-    {{/hasRows}}
-    {{^hasRows}}<div class="empty">没有可展示的仓库。<div class="why">本次没有成功诊断的仓库，或全部被跳过。</div></div>{{/hasRows}}
+    <table class="sr-only">
+      <caption>{{purpose}}</caption>
+      <thead><tr><th scope="col">仓库</th><th scope="col">问题数</th></tr></thead>
+      <tbody>{{#srRows}}<tr><td>{{label}}</td><td>{{value}}</td></tr>{{/srRows}}</tbody>
+    </table>
   </div>
 </details>
 {{/heatmap}}

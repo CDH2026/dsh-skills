@@ -158,53 +158,113 @@ class ViewModelCase(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def test_kpis_match_json(self):
+    def test_digest_cards_match_json(self):
         vm = viewmodel.build(self.dir)
-        by_id = {k['id']: k for k in vm['kpis']}
+        by_id = {k['id']: k for k in vm['digest']['cards']}
         self.assertEqual(by_id['total']['value'], '4')
         self.assertEqual(by_id['high']['value'], '1')
+        self.assertEqual(by_id['medium']['value'], '1')
+        self.assertEqual(by_id['low']['value'], '1')
         self.assertEqual(by_id['skipped']['value'], '1')
-        self.assertEqual(by_id['l2']['value'], '2')
-        self.assertEqual(by_id['cleanup']['value'], '2')  # committed + noop
+        # 需你处理 = 待办条数（含失败与检查不全），必须与待办区自洽
+        self.assertEqual(by_id['manual']['value'], str(vm['digest']['todoCount']))
+        # 数字卡 ≤6（规范 C-1）
+        self.assertLessEqual(len(vm['digest']['cards']), 6)
 
-    def test_dimensions_all_twenty_four(self):
+    def test_verdict_is_sentence(self):
         vm = viewmodel.build(self.dir)
-        self.assertEqual(len(vm['dimensions']['items']), 24)
-        self.assertEqual(vm['dimensions']['uncoveredCount'], '2')
-        for it in vm['dimensions']['items']:
-            self.assertTrue(it['aria'])
+        v = vm['digest']['verdict']
+        self.assertTrue(v.endswith('。'))
+        self.assertLessEqual(len(v), 60)
+        self.assertIn(vm['digest']['verdictTone'], ('ok', 'warn', 'danger'))
 
-    def test_heatmap_bounds_and_aria(self):
+    def test_dimension_bars(self):
         vm = viewmodel.build(self.dir)
-        self.assertLessEqual(vm['heatmap']['shownCount'], 60)
-        self.assertEqual(vm['heatmap']['totalCount'], 3)
-        for row in vm['heatmap']['rows']:
-            self.assertEqual(len(row['cells']), 24)
-            for c in row['cells']:
-                self.assertIn('命中', c['ara'])
+        bars = vm['dimBars']['bars']
+        self.assertGreater(len(bars), 0)
+        # 只画命中 > 0 的维度（规范 第 3 部分映射表）
+        for b in bars:
+            self.assertTrue(b['widthPct'] > 0)
+            self.assertIn('命中', b['aria'])
+        # 条长 = 命中/检查（真实占比），不能全归一化成满格
+        widths = [b['widthPct'] for b in bars]
+        self.assertGreater(max(widths), min(widths))
+        # 未命中维度折成一行摘要
+        self.assertGreaterEqual(vm['dimBars']['zeroCount'], 1)
+
+    def test_dimensions_sr_rows_cover_chart(self):
+        vm = viewmodel.build(self.dir)
+        bars = vm['dimBars']
+        # 无障碍替代表必须覆盖图形里的每一条，并补上未命中/未运行的汇总行
+        self.assertEqual(len(bars['srRows']), len(bars['bars']) + 1 + (1 if bars['hasUnrun'] else 0))
+        # 每条条形都在替代表里有同名行
+        bar_labels = {b['name'] for b in bars['bars']}
+        sr_labels = ' '.join(r['label'] for r in bars['srRows'])
+        for name in bar_labels:
+            self.assertIn(name, sr_labels)
+
+    def test_repo_problem_bars(self):
+        vm = viewmodel.build(self.dir)
+        hm = vm['heatmap']
+        # 规范 HC-A6：热力矩阵与"仓库问题数条形"只取其一，这里是条形
+        self.assertTrue(hm['hasBars'])
+        for b in hm['bars']:
+            self.assertGreater(b['widthPct'], 0)
+            self.assertIn('问题', b['aria'])
+        # 排序：问题多的在前
+        counts = [int(b['label'].split()[0]) for b in hm['bars']]
+        self.assertEqual(counts, sorted(counts, reverse=True))
+        self.assertTrue(hm['summaryLine'])
 
     def test_badges_triple_encoded(self):
         vm = viewmodel.build(self.dir)
         for row in vm['repos']['rows']:
             self.assertTrue(row['riskLabel'] and row['riskSym'])
             self.assertTrue(row['statusLabel'] and row['statusSym'])
-        for item in vm['apply']['repos'][0]['actions']:
+        for item in vm['apply']['flatActions']:
             self.assertTrue(item['stateLabel'] and item['stateSym'])
+
+    def test_donuts_within_five_sectors(self):
+        vm = viewmodel.build(self.dir)
+        # 风险构成：4 类风险里只画非零项，且 ≤5 扇区
+        self.assertLessEqual(len(vm['riskDonut']['items']), 5)
+        self.assertIn('conic-gradient', vm['riskDonut']['donutStyle'])
+        # 执行结果：三态
+        self.assertLessEqual(len(vm['applyDonut']['items']), 5)
+        # 每个图形都有 purpose 与无障碍替代表
+        for key in ('riskDonut', 'dimBars', 'applyDonut'):
+            item = vm[key]
+            if key == 'dimBars':
+                self.assertTrue(item['purpose'])
+                self.assertTrue(item['srRows'])
+            else:
+                self.assertTrue(item['purpose'])
+                self.assertTrue(item['srRows'])
 
     def test_cleanup_view(self):
         vm = viewmodel.build(self.dir)
-        self.assertTrue(vm['cleanup']['hasPlan'])
-        self.assertEqual(vm['cleanup']['rejectedCount'], '1')
-        batch = vm['cleanup']['batches'][0]
-        self.assertTrue(batch['enabled'])
-        self.assertEqual(batch['actions'][0]['undoableLabel'], '可回滚')
+        c = vm['cleanup']
+        self.assertTrue(c['hasPlan'])
+        self.assertEqual(c['rejectedText'], '1')
+        # 单表呈现：所有批次动作汇总
+        self.assertEqual(c['actionRows'], len(c['actions']))
+        self.assertTrue(c['actions'][0]['actionText'])
+        # 人面不出现任务编号与命令原文（HC-W4 / HC-W6）
+        self.assertNotIn('IndexLockRemove', c['actions'][0]['actionText'])
+        self.assertNotIn('git ', str(c['actions']))
+        self.assertEqual(c['actions'][0]['undoableLabel'], '可回滚')
 
     def test_apply_exit_code_partial(self):
         vm = viewmodel.build(self.dir)
         self.assertTrue(vm['apply']['hasApply'])
         self.assertEqual(vm['apply']['exitCode'], 2)
-        acts = [a for r in vm['apply']['repos'] for a in r['actions']]
-        self.assertIn('manual_required', [a['state'] for a in acts])
+        labels = [a['stateLabel'] for a in vm['apply']['flatActions']]
+        self.assertIn('需人工处理', labels)
+        # 人面不出现状态机英文标识（HC-W4）
+        for a in vm['apply']['flatActions']:
+            self.assertNotIn('_', a['stateLabel'])
+        # 需人工项必须在待办里（HC-B2 不折叠）
+        self.assertTrue(any('需人工处理' == t['badgeLabel'] for t in vm['digest']['todo']))
 
     def test_logs_truncation(self):
         vm = viewmodel.build(self.dir, max_log_lines=25)
@@ -213,8 +273,21 @@ class ViewModelCase(unittest.TestCase):
         self.assertTrue(logs['truncated'])
         self.assertEqual(logs['shownCount'], 25)
         self.assertGreater(logs['omittedCount'], 0)
-        # 硬上限：呈现行数不超过预算
-        self.assertEqual(sum(g['count'] for g in logs['groups']), 25)
+
+    def test_logs_aggregated(self):
+        vm = viewmodel.build(self.dir)
+        logs = vm['logs']
+        # HC-L2：同类异常必须合并（唯一条目数 / 总条目数 ≤ 0.3）
+        self.assertLessEqual(logs['uniqueRatio'], 0.3)
+        self.assertTrue(logs['hasAggregates'])
+        for a in logs['aggregates']:
+            self.assertTrue(a['countText'])
+            self.assertTrue(a['message'])
+            self.assertNotIn('C:\\', a['message'])   # 路径不进人面
+        # HC-L1：级别分段条
+        self.assertTrue(vm['logBar']['hasBar'])
+        self.assertTrue(vm['logBar']['segments'])
+        self.assertGreaterEqual(len(vm['logBar']['srRows']), 1)
 
     def test_logs_no_truncation_when_small(self):
         vm = viewmodel.build(self.dir, max_log_lines=2000)
@@ -227,6 +300,10 @@ class ViewModelCase(unittest.TestCase):
         self.assertFalse(vm['hasReport'])
         self.assertFalse(vm['cleanup']['hasPlan'])
         self.assertFalse(vm['apply']['hasApply'])
+        # 空态合并进摘要带，不单独成折叠区（HC-B5）
+        self.assertFalse(vm['skipped']['hasItems'])
+        self.assertFalse(vm['errors']['hasErrors'])
+        self.assertTrue(vm['digest']['verdict'])
 
     # ---- 整页渲染 ----
     def test_render_full_page(self):
@@ -240,6 +317,13 @@ class ViewModelCase(unittest.TestCase):
         # 用户可控内容必须转义（H5）
         self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', html)
         self.assertNotIn('<script>alert(1)</script>', html)
+        # 结论先行：摘要带在第一个 details 之前
+        self.assertLess(html.index('class="digest"'), html.index('<details'))
+        # 图形优先：环形 + 条形 + 分段条都在
+        for marker in ('class="donut"', 'class="barchart"', 'class="levelbar"'):
+            self.assertIn(marker, html)
+        # 无障碍替代：每个图形配同源表
+        self.assertGreaterEqual(html.count('class="sr-only"'), 3)
         # 零外部请求（R-NOWORK）
         for bad in ('src="http', "src='http", 'href="http', "@import", 'url(http'):
             self.assertNotIn(bad, html)
@@ -265,7 +349,8 @@ class ViewModelCase(unittest.TestCase):
         render_report.render(d, out, os.path.join(RENDER, 'templates'), 2000)
         with open(out, encoding='utf-8') as fh:
             html = fh.read()
-        self.assertIn('该阶段未执行', html)
+        # 没有 apply 时显示"本次没有执行清理"，不再出现"该阶段未执行"这种契约话术
+        self.assertIn('本次没有执行清理', html)
 
 
 class TemplateDirCase(unittest.TestCase):
@@ -295,14 +380,15 @@ class TemplateDirCase(unittest.TestCase):
         try:
             alt = os.path.join(tmp, 'templates')
             shutil.copytree(self.tpl, alt)
-            with open(os.path.join(alt, 'partials', 'header.tpl'), 'w', encoding='utf-8') as fh:
-                fh.write('<header class="banner"><h1>替换过的模板</h1></header>')
+            with open(os.path.join(alt, 'partials', 'digest.tpl'), 'w', encoding='utf-8') as fh:
+                fh.write('<header class="digest"><h1>替换过的模板</h1></header>')
             eng = TemplateEngine(alt).load_all()
             vm = viewmodel.build(write_fixture(os.path.join(tmp, 'r')))
             vm['themeCss'] = render_report._build_css(alt)
             html = eng.render('report', vm)
             self.assertIn('替换过的模板', html)
-            self.assertNotIn('Git 仓库健康诊断报告', html)
+            # 骨架与其余 partial 未改动，图形区块仍在
+            self.assertIn('class="donut"', html)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

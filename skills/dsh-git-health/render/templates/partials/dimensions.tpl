@@ -1,29 +1,24 @@
-{{#dimensions}}
-<section id="dimensions" class="sect" aria-labelledby="dim-h">
-  <div class="sect-body">
-    <h2 id="dim-h">维度小倍数（24 个维度，同一尺度）</h2>
-    <p class="note">每格一条：命中仓库数 / 运行覆盖数（条长 = 命中率，横向可比）。已运行 {{coveredText}} / {{totalText}} 个维度。</p>
-    <div class="multiples">
-      {{#items}}
-      <div class="multiple{{#zero}} zero{{/zero}}{{#unrun}} unrun{{/unrun}}" title="{{aria}}">
-        <div class="head">
-          <span class="id">{{id}}</span>
-          <span class="nm">{{name}}</span>
-          <span class="val">{{hitsText}}/{{coveredText}}</span>
-        </div>
-        <div class="bar" role="img" aria-label="{{aria}}"><span style="width:{{widthPct}}%"></span></div>
-        <div class="note">{{rateText}} 命中率 · {{phase}}</div>
-      </div>
-      {{/items}}
+{{#dimBars}}
+<section id="dimensions" class="block" aria-labelledby="dim-h">
+  <h2 id="dim-h" class="bl">{{headline}}</h2>
+  {{#hasBars}}
+  <div class="barchart" role="img" aria-label="{{purpose}}">
+    {{#bars}}
+    <div class="barrow">
+      <span class="barname" title="{{aria}}">{{name}}</span>
+      <span class="bartrack"><span class="barfill" style="width:{{widthPct}}%"></span></span>
+      <span class="barval">{{label}}{{#hasShare}} · {{shareText}}{{/hasShare}}</span>
     </div>
-    {{#hasUncovered}}
-    <div class="bannerline">
-      <strong>有 {{uncoveredCount}} 个维度本次未运行</strong>
-      <ul>
-        {{#uncovered}}<li>{{id}} {{name}}</li>{{/uncovered}}
-      </ul>
-    </div>
-    {{/hasUncovered}}
+    {{/bars}}
   </div>
+  {{/hasBars}}
+  {{^hasBars}}<p class="none">已运行的检查维度全部未发现问题。</p>{{/hasBars}}
+  {{#hasZero}}<p class="foldline">另有 {{zeroCount}} 个维度本次未发现任何问题。</p>{{/hasZero}}
+  {{#hasUnrun}}<p class="foldline">有 {{unrunCount}} 个维度本次未运行（相关检查项已跳过）。</p>{{/hasUnrun}}
+  <table class="sr-only">
+    <caption>{{purpose}}</caption>
+    <thead><tr><th scope="col">维度</th><th scope="col">命中/检查</th></tr></thead>
+    <tbody>{{#srRows}}<tr><td>{{label}}</td><td>{{value}}</td></tr>{{/srRows}}</tbody>
+  </table>
 </section>
-{{/dimensions}}
+{{/dimBars}}

@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-11-27T01:25:44",
+  "generatedAt": "2026-11-27T20:17:07",
   "toolVersion": "2.0.0",
-  "sourceResults": "C:\\tmp\\sample-run\\20261127-012418\\report.json",
+  "sourceResults": "C:\\tmp\\sample-v2\\20261127-201407\\report.json",
   "policy": {
     "tiers": [
       "T1T2"
@@ -22,8 +22,8 @@
     "excluded": [
       null
     ],
-    "dryRun": true,
-    "quarantineDir": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-012430",
+    "dryRun": false,
+    "quarantineDir": "C:\\Users\\user\\.dsh\\skills\\runtime\\quarantine\\20261127-201546",
     "retentionDays": 14,
     "minIndexLockAgeMin": 60
   },
@@ -46,9 +46,9 @@
             "git branch -d tracked-gone"
           ],
           "before": {
-            "feature-no-upstream": "def49ba24b515d628106b606bb9f1fce0297eec1",
-            "merged-branch": "288f423a5c0d46d58c762d079ede18c0b4719e13",
-            "tracked-gone": "def49ba24b515d628106b606bb9f1fce0297eec1"
+            "feature-no-upstream": "97b6d25d170f8f5b168a2e63c2946b014df28d46",
+            "merged-branch": "b49cdc221c4732695698b062cd5a4f938505259c",
+            "tracked-gone": "97b6d25d170f8f5b168a2e63c2946b014df28d46"
           },
           "expected": "删除 3 个已合并分支：feature-no-upstream, merged-branch, tracked-gone",
           "undoable": true,
@@ -111,13 +111,13 @@
           ],
           "before": {
             "lockPath": "C:\\Users\\user\\.dsh\\dsh-temptask\\2026-11-24-19-19-16\\tests\\fixtures\\repos\\dirty-stash\\.git\\index.lock",
-            "ageMinutes": 61.0,
+            "ageMinutes": 27.0,
             "sha256": "66e8d22f236cbaded29d55edcaf11f530b871fadf4251759b5bed24691c54846",
             "bytes": 6
           },
-          "expected": "锁文件龄期 61 分钟（门槛 60 分钟），移入隔离区后移除",
+          "expected": "锁文件龄期 27 分钟（门槛 60 分钟），移入隔离区后移除",
           "undoable": true,
-          "note": "锁文件先入隔离区并记 sha256",
+          "note": "龄期不足 60 分钟，执行时会拒绝（skipped_locked）",
           "riskBefore": 25,
           "riskAfter": 10,
           "requiresHuman": false
@@ -137,16 +137,16 @@
           "taskId": "StashToBundle",
           "tier": "T2",
           "commands": [
-            "git update-ref refs/health-archive/stash-0 f4b250c8fd0edac1773d86b7e48a71a563093e9c",
-            "git stash show -p f4b250c8fd0edac1773d86b7e48a71a563093e9c > <quarantine>/stash-0.patch"
+            "git update-ref refs/health-archive/stash-0 059107493bd04c0c9b34bfe621c461c1a4e7f540",
+            "git stash show -p 059107493bd04c0c9b34bfe621c461c1a4e7f540 > <quarantine>/stash-0.patch"
           ],
           "before": {
             "stashes": [
               {
                 "index": 0,
                 "ref": "stash@{0}",
-                "sha": "f4b250c8fd0edac1773d86b7e48a71a563093e9c",
-                "message": "WIP on master: f3af0e1 init"
+                "sha": "059107493bd04c0c9b34bfe621c461c1a4e7f540",
+                "message": "WIP on master: 66786df init"
               }
             ]
           },
@@ -203,10 +203,10 @@
       "T3": 0
     },
     "byRepo": {
-      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash": 2,
-      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken": 1,
       "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\branchy": 1,
-      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试": 1
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\中文 仓库&测试": 1,
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\dirty-stash": 2,
+      "C:/Users/user/.dsh/dsh-temptask/2026-11-24-19-19-16/tests/fixtures/repos\\submodule-broken": 1
     },
     "undoable": 5,
     "manualRequired": 0

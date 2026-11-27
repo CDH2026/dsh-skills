@@ -1,21 +1,14 @@
 {{#errors}}
-<details class="sect" {{#open}}open{{/open}}>
-  <summary>
-    <h2>错误与补救建议</h2>
-    <span class="hint">每条都给出「发生了什么 + 建议动作」（可用性启发式 #9）</span>
-    <span class="count">{{countText}}</span>
-  </summary>
-  <div class="sect-body">
-    {{#hasErrors}}
-    {{#items}}
-    <div class="bannerline" style="border-left-color:var(--{{cls}})">
-      <strong><span aria-hidden="true">{{sym}}</span> {{title}}</strong>
-      <div>{{detail}}</div>
-      <div class="note"><strong>建议：</strong>{{suggestion}}</div>
-    </div>
-    {{/items}}
-    {{/hasErrors}}
-    {{^hasErrors}}<p class="note">没有降级或失败项。</p>{{/hasErrors}}
+{{#hasErrors}}
+<section id="errors" class="block" aria-labelledby="err-h">
+  <h2 id="err-h" class="bl">{{summaryLine}}</h2>
+  {{#items}}
+  <div class="notice {{cls}}">
+    <p class="ntitle"><span aria-hidden="true">{{sym}}</span> {{title}}</p>
+    <p class="ndetail">{{detail}}</p>
+    <p class="naction">建议：{{suggestion}}</p>
   </div>
-</details>
+  {{/items}}
+</section>
+{{/hasErrors}}
 {{/errors}}

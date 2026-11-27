@@ -24,19 +24,19 @@
   </div>
 </div>
 
-{{> header}}
+{{> digest}}
 
 <main id="main" class="wrap">
-{{> summary}}
 {{> risk-donut}}
 {{> dimensions}}
+{{> apply-result-donut}}
 {{> heatmap}}
+{{> errors}}
+{{> repo-table}}
 {{> cleanup-plan}}
 {{> apply-result}}
 {{> log-viewer}}
-{{> repo-table}}
 {{> skipped}}
-{{> errors}}
 </main>
 
 {{> footer}}

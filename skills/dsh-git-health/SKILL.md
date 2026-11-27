@@ -179,6 +179,49 @@ JSON 与 `*.log`，再由 HTML 呈现。`-Quiet` 下 stdout 非空行 ≤12。
 
 ## 人面报告：`report.html` 如何工作
 
+### 一条设计原则
+
+**先给结论，再给证据；能画图就不列表；细节默认收起。**
+
+页面回答三个问题就够：**要不要我处理 / 处理了什么 / 还有什么风险**。
+读完摘要带（不需要滚动）就应该能答出这三问。
+
+### 页面自上而下
+
+| 层 | 内容 | 默认 |
+|---|---|---|
+| **摘要带** | 一句话总体判断 + 6 张数字卡 + 扫描根目录 + 状态行 | 展开 |
+| **待办** | 需要你处理的事项（最多 5 条，超出只给计数） | 展开，**永不折叠** |
+| **风险构成** | 环形图（中心放仓库总数） | 展开 |
+| **维度命中** | 横向条形图（只画有命中的维度，条长 = 命中占比） | 展开 |
+| **执行结果构成** | 环形图（中心放已生效数） | 展开 |
+| **仓库问题数** | 横向条形图（问题最多的在前） | 折叠 |
+| **环境提示** | 能力受限项 + 建议动作 | 有才显示 |
+| **仓库明细** | 表格，逐仓库展开问题清单 | 折叠 |
+| **清理计划** | 单表，按风险等级分组 | 折叠 |
+| **执行结果明细** | 单表，逐项结果与人工步骤 | 折叠 |
+| **日志** | 级别分段条 + 同类异常聚合表 | 折叠 |
+| **未检查项** | 表格 | 折叠 |
+
+### 四条硬规则（都可由机器验收）
+
+1. **结论先行**：区块标题本身就是结论句（「9 个维度发现过问题，最集中的是配置分层冲突」），
+   不是栏目名（「维度分布」）。标题写不成结论，说明这块还没想清楚要说什么。
+2. **数字只在一处权威呈现**：摘要带的数字卡是唯一权威位，别处只能引用。
+   同一个数字在 3 个以上区块各画一遍，判为失败。
+3. **图形优先**：比较用条形，占比用环形（扇区 ≤5），构成用分段条。
+   表格只用于逐项精确查找，且必须折叠。
+4. **明细下沉**：逐行日志、完整路径、命令原文、before/after 快照**都不进人面**。
+   它们在同目录的 JSON 与 `*.log` 里，agent 直接读文件，不需要读 HTML。
+
+### 人面不出现的词
+
+`committed` / `manual_required` / `apply-result` / `T1` 这类契约词，
+以及「徽标=色+形+文」「黑白打印可判读」这类实现说明，
+一律不进人面 —— 它们属于代码注释与 agent 文档。
+
+用户看到的是「已提交」「需人工处理」「低风险」这样的中文状态词。
+
 ### 渲染链路（只有一条）
 
 ```
@@ -188,42 +231,10 @@ PS 适配器 render/Invoke-HtmlReport.ps1   ← skill 里唯一允许启动外�
 Python 渲染器 render/render_report.py    ← 标准库 only，纯函数
         │  viewmodel.py（投影） → template_engine.py（Mustache 子集） → templates/*.tpl + theme.css
         ▼
-report.html（单文件自包含）
+report.html（单文件自包含、离线可开、零 JS）
 ```
 
-### 报告里有什么（11 个区块）
-
-| # | 区块 | 默认 | 数据源 |
-|---|---|---|---|
-| ① | 运行环境横幅 + HTML 生成状态 + 降级项 | 展开 | `meta.runtime/git/degradations/htmlReport` |
-| ② | KPI 卡片（8 张：总数/高/中/低/跳过/L2/清理/补偿） | 展开 | `summary` + `apply-result.summary` |
-| ③ | 风险分布条 | 展开 | `summary.riskCounts` |
-| ④ | 24 维度小倍数（同尺度命中条） | 展开 | `summary.dimensionCoverage` |
-| ⑤ | 仓库 × 维度热力矩阵（4 档 + 未运行符号） | 折叠 | `repositories[].dimensions` |
-| ⑥ | 清理计划（T1/T2/T3 分档 + 被否决组件） | 展开 | `plan-*.json` |
-| ⑦ | 执行结果与补偿（10+ 状态机、before/after、`restored[]`、`manual_required`） | 展开 | `apply-result-*.json` |
-| ⑧ | 日志面板（级别三重编码，Fatal/Error/Warn 展开） | 折叠 | `*.log` |
-| ⑨ | 仓库明细（可展开到每条问题） | 折叠 | `repositories[]` |
-| ⑩ | 跳过清单 | 折叠 | `skipped.json` |
-| ⑪ | 错误与补救建议 | 有错才展开 | `degradations` + `htmlReport` |
-
-**缺失输入不是错误**：目录里没有 `plan-*.json` / `apply-result-*.json` 时，对应区块显示
-「该阶段未执行」并给出下一步命令；报告仍然生成、仍然退出 0。
-
-### 硬性质量指标（机器可判，不靠目测）
-
-- 状态一律 **色 + 符号 + 文字** 三重编码，灰度打印仍可判读（WCAG 2.1 SC 1.4.1）；
-- 正文对比度 **≥7:1**、次级 ≥4.5:1、非文本图形 ≥3:1（SC 1.4.3 / 1.4.11），
-  基线 46 组配对由 `tools/check_contrast.py` 逐条实算，退出码 0 才算过；
-- 真表格语义（`<caption>` + `<th scope>`）、`<html lang="zh-CN">`；
-- 零 JS、零外部请求（离线双击即可看）；主题切换是 CSS radio + `:has()`，不依赖脚本；
-- 320px 无横向滚动；`@media print` 强制浅色并强制展开全部折叠块；
-- 用户可控内容（仓库名 / 分支名 / commit message / 路径 / 日志行）全部转义，
-  含 `<script>` 的名字按字面显示且不执行。
-
 ### 改视觉不需要碰业务代码
-
-改配色改布局只动 `render/templates/` 与 `render/theme-*.css`：
 
 ```powershell
 # 模板契约自检（CI 合入前跑）
@@ -231,13 +242,24 @@ python "$S\render\render_report.py" --check
 
 # 只换模板与 CSS 重新出报告（业务代码零 diff）
 python "$S\render\render_report.py" --report-dir=<报告目录> --out=<新 report.html>
+
+# 呈现规范验收（ACC-1..ACC-12，非 0 即失败）
+python "$S\tools\check_reading.py" --report-dir=<报告目录>
 ```
+
+### 无障碍与离线（不变的部分）
+
+- 状态一律 **色 + 符号 + 文字** 三重编码，灰度打印可判读；
+- 正文对比度 ≥7:1、次级 ≥4.5:1、非文本图形 ≥3:1，46 组配对实算；
+- 每个图形都配一张 `sr-only` 同源数据表（读屏器与黑白打印可用）；
+- 真表格语义、`<html lang="zh-CN">`、零 JS、零外部请求；
+- 320px 无横向滚动；`@media print` 强制浅色并展开全部折叠块。
 
 ### 没有 Python 时
 
-- 探测顺序 `-Python` → 会话缓存 → `py` → `python` → `python3`，每个候选都**实跑校验**
-  （退出码 0 才算可用），WindowsApps 的商店存根**直接排除**；
-- 全部不可用 → `status=skipped, reason=no-interpreter|store-stub`，
+- 探测顺序 `-Python` → 会话缓存 → `py` → `python` → `python3`，每个都**实跑校验**
+  （退出码 0 才算可用），WindowsApps 商店存根**直接排除**；
+- 全部不可用 → `meta.htmlReport.status=skipped`，
   **诊断/清理照常成功**，报告目录里只有机器面文件；
 - 想强制要求人面（CI / 归档）：加 `-RequireHtml`，渲染失败即退出码 1。
 
@@ -344,6 +366,8 @@ pwsh -NoProfile -File "$S\scripts\git-clean.ps1" -Rollback -RunId <id> -PlanFile
 | `render/templates/*.tpl` + `theme-*.css` | 要改报告视觉 / 加区块；改完跑 `render_report.py --check` |
 | `render/viewmodel.py` | 要改派生显示属性（徽标、条宽、热力档、折叠默认值） |
 | `tools/contrast-spec.json` | 要改配色；改完必须重跑 `check_contrast.py` 并保持全绿 |
+| `tools/check_reading.py` | 要改页面结构；它把"结论先行/图形优先/折叠分层"12 条做成机械验收 |
+| [references/human-surface-spec.md](references/human-surface-spec.md) | 要判断"这个区块该怎么呈现"；规范全文（三主轴 + 13 条禁止项 + ACC 验收表） |
 | `KNOWN-DEVIATIONS.md` | 想知道哪些任务书要求没做到、为什么、影响面多大 |
 
 ## 常见坑
@@ -358,5 +382,7 @@ pwsh -NoProfile -File "$S\scripts\git-clean.ps1" -Rollback -RunId <id> -PlanFile
 - **把 HTML 缺失当成失败**：`meta.htmlReport.status` 才是唯一判据；退出码 0 + `skipped` 是正常形态。
 - **在 PS 里改 HTML**：不要。改 `render/templates/`，PS 侧只负责把路径交给渲染器。
 - **以为 `-Quiet` 会隐藏错误**：不会。它只压启动横幅，错误行与末行 JSON 摘要照常输出。
+- **想从 HTML 里抠数据**：不要。人面为了可读做了聚合与裁剪，完整数据在 JSON 与日志里。
+- **把「需你处理」当「需人工处理」**：前者含"清理失败/检查不全"等所有待办，后者只是状态机的一态。
 - **忽略 `meta.htmlReport.reason`**：`no-interpreter` 是「这台机器没装 Python」，
   `render-error` 才是「模板/渲染器坏了」，两者处置完全不同。

@@ -2,10 +2,10 @@
   "meta": {
     "schemaVersion": "1.0",
     "scriptVersion": "2.0.0",
-    "generatedAt": "2026-11-27T01:24:18",
-    "startedAt": "2026-11-27T01:24:10",
-    "elapsedSec": 8.0,
-    "diagnoseSec": 6.8,
+    "generatedAt": "2026-11-27T20:14:07",
+    "startedAt": "2026-11-27T20:13:57",
+    "elapsedSec": 9.4,
+    "diagnoseSec": 7.7,
     "runtime": {
       "psVersion": "7.7.0",
       "isPwsh": true,
@@ -51,13 +51,13 @@
       "AppData"
     ],
     "excludedPaths": [
-      "C:\\tmp\\sample-run",
+      "C:\\tmp\\sample-v2",
       "C:\\Users\\user\\.dsh\\skills\\runtime",
       "C:\\Users\\user\\AppData\\Local\\GitHealth",
       "C:\\Users\\user\\.dsh\\skills\\runtime\\logs"
     ],
     "logDir": "C:\\Users\\user\\.dsh\\skills\\runtime\\logs",
-    "logFile": "C:\\Users\\user\\.dsh\\skills\\runtime\\logs\\audit-20261127-012410-p4504.log",
+    "logFile": "C:\\Users\\user\\.dsh\\skills\\runtime\\logs\\audit-20261127-201358-p18236.log",
     "logDegraded": false,
     "logDisabled": false,
     "runtimeDir": "C:\\Users\\user\\.dsh\\skills\\runtime",
@@ -66,7 +66,7 @@
     "dimensionsRun": "L1+L2",
     "discovery": {
       "truncated": false,
-      "scannedDirs": 23,
+      "scannedDirs": 20,
       "maxScanDirs": 300000
     },
     "degradations": [
@@ -75,22 +75,22 @@
         "detail": "D19 远程 HEAD 比对默认关闭（-CheckRemoteHead 开启），DefaultBranchDrift=NotChecked"
       }
     ],
-    "outDir": "C:\\tmp\\sample-run",
-    "reportDir": "C:\\tmp\\sample-run\\20261127-012418",
+    "outDir": "C:\\tmp\\sample-v2",
+    "reportDir": "C:\\tmp\\sample-v2\\20261127-201407",
     "cacheEnabled": false,
     "skippedPaths": [],
     "exitCode": 0,
     "exitCodeReason": "ok",
     "htmlReport": {
+      "templateFingerprint": "f9b96d7fbf30",
       "artefact": "report.html",
-      "reasonDetail": null,
-      "engine": "builtin-mustache",
-      "status": "ok",
       "interpreter": "python",
-      "durationMs": 1035,
+      "status": "ok",
+      "engine": "builtin-mustache",
       "reason": null,
       "interpreterVersion": "3.13.13",
-      "templateFingerprint": "c4d1a85dfc62"
+      "durationMs": 1721,
+      "reasonDetail": null
     }
   },
   "summary": {
@@ -342,7 +342,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 6041,
+      "elapsedMs": 6703,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -390,8 +390,8 @@
           "phase": "L1",
           "ran": true,
           "fields": {
-            "LastCommitUnix": 1795710268,
-            "LastCommitDate": "2026-11-26T16:24:28",
+            "LastCommitUnix": 1795780193,
+            "LastCommitDate": "2026-11-27T11:49:53",
             "DaysSinceLastCommit": 0,
             "ActivityStatus": "Active"
           },
@@ -742,7 +742,7 @@
         "RiskScore": 70,
         "DimensionsRun": "L1+L2",
         "FromCache": false,
-        "ElapsedMs": 6041,
+        "ElapsedMs": 6703,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
@@ -753,8 +753,8 @@
         ],
         "DimFailCount": 0,
         "DimTotal": 20,
-        "LastCommitUnix": 1795710268,
-        "LastCommitDate": "2026-11-26T16:24:28",
+        "LastCommitUnix": 1795780193,
+        "LastCommitDate": "2026-11-27T11:49:53",
         "DaysSinceLastCommit": 0,
         "ActivityStatus": "Active",
         "DirtyStatus": "Clean",
@@ -888,7 +888,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 1036,
+      "elapsedMs": 1336,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -920,8 +920,8 @@
           "phase": "L1",
           "ran": true,
           "fields": {
-            "LastCommitUnix": 1795710266,
-            "LastCommitDate": "2026-11-26T16:24:26",
+            "LastCommitUnix": 1795780190,
+            "LastCommitDate": "2026-11-27T11:49:50",
             "DaysSinceLastCommit": 0,
             "ActivityStatus": "Active"
           },
@@ -1029,8 +1029,8 @@
           "ran": true,
           "fields": {
             "HotspotTopFiles": [
-              "README.md(1)",
-              "merged.txt(1)"
+              "merged.txt(1)",
+              "README.md(1)"
             ],
             "HotspotScore": 1
           },
@@ -1253,15 +1253,15 @@
         "RiskScore": 11,
         "DimensionsRun": "L1",
         "FromCache": false,
-        "ElapsedMs": 1036,
+        "ElapsedMs": 1336,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
         "Warnings": [],
         "DimFailCount": 0,
         "DimTotal": 20,
-        "LastCommitUnix": 1795710266,
-        "LastCommitDate": "2026-11-26T16:24:26",
+        "LastCommitUnix": 1795780190,
+        "LastCommitDate": "2026-11-27T11:49:50",
         "DaysSinceLastCommit": 0,
         "ActivityStatus": "Active",
         "DirtyStatus": "Clean",
@@ -1299,8 +1299,8 @@
         "SecretFindingCount": 0,
         "SecretFindings": [],
         "HotspotTopFiles": [
-          "README.md(1)",
-          "merged.txt(1)"
+          "merged.txt(1)",
+          "README.md(1)"
         ],
         "HotspotScore": 1,
         "HasReadme": true,
@@ -1390,7 +1390,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 852,
+      "elapsedMs": 1372,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -1747,7 +1747,7 @@
         "RiskScore": 10,
         "DimensionsRun": "L1",
         "FromCache": false,
-        "ElapsedMs": 852,
+        "ElapsedMs": 1372,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
@@ -1876,7 +1876,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 2334,
+      "elapsedMs": 2509,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -1916,8 +1916,8 @@
           "phase": "L1",
           "ran": true,
           "fields": {
-            "LastCommitUnix": 1795710264,
-            "LastCommitDate": "2026-11-26T16:24:24",
+            "LastCommitUnix": 1795780186,
+            "LastCommitDate": "2026-11-27T11:49:46",
             "DaysSinceLastCommit": 0,
             "ActivityStatus": "Active"
           },
@@ -2250,7 +2250,7 @@
         "RiskScore": 20,
         "DimensionsRun": "L1",
         "FromCache": false,
-        "ElapsedMs": 2334,
+        "ElapsedMs": 2509,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
@@ -2259,8 +2259,8 @@
         ],
         "DimFailCount": 0,
         "DimTotal": 20,
-        "LastCommitUnix": 1795710264,
-        "LastCommitDate": "2026-11-26T16:24:24",
+        "LastCommitUnix": 1795780186,
+        "LastCommitDate": "2026-11-27T11:49:46",
         "DaysSinceLastCommit": 0,
         "ActivityStatus": "Active",
         "DirtyStatus": "Dirty",
@@ -2383,7 +2383,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 2243,
+      "elapsedMs": 2557,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -2409,8 +2409,8 @@
           "phase": "L1",
           "ran": true,
           "fields": {
-            "LastCommitUnix": 1795710263,
-            "LastCommitDate": "2026-11-26T16:24:23",
+            "LastCommitUnix": 1795780185,
+            "LastCommitDate": "2026-11-27T11:49:45",
             "DaysSinceLastCommit": 0,
             "ActivityStatus": "Active"
           },
@@ -2729,15 +2729,15 @@
         "RiskScore": 10,
         "DimensionsRun": "L1",
         "FromCache": false,
-        "ElapsedMs": 2243,
+        "ElapsedMs": 2557,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
         "Warnings": [],
         "DimFailCount": 0,
         "DimTotal": 20,
-        "LastCommitUnix": 1795710263,
-        "LastCommitDate": "2026-11-26T16:24:23",
+        "LastCommitUnix": 1795780185,
+        "LastCommitDate": "2026-11-27T11:49:45",
         "DaysSinceLastCommit": 0,
         "ActivityStatus": "Active",
         "DirtyStatus": "Clean",
@@ -2860,7 +2860,7 @@
       "skipped": false,
       "skipReason": null,
       "fromCache": false,
-      "elapsedMs": 5407,
+      "elapsedMs": 5964,
       "dimTotal": 20,
       "dimFailCount": 0,
       "issues": [
@@ -2898,8 +2898,8 @@
           "phase": "L1",
           "ran": true,
           "fields": {
-            "LastCommitUnix": 1795710269,
-            "LastCommitDate": "2026-11-26T16:24:29",
+            "LastCommitUnix": 1795780195,
+            "LastCommitDate": "2026-11-27T11:49:55",
             "DaysSinceLastCommit": 0,
             "ActivityStatus": "Active"
           },
@@ -3234,15 +3234,15 @@
         "RiskScore": 18,
         "DimensionsRun": "L1",
         "FromCache": false,
-        "ElapsedMs": 5407,
+        "ElapsedMs": 5964,
         "Skipped": false,
         "SkipReason": null,
         "Errors": [],
         "Warnings": [],
         "DimFailCount": 0,
         "DimTotal": 20,
-        "LastCommitUnix": 1795710269,
-        "LastCommitDate": "2026-11-26T16:24:29",
+        "LastCommitUnix": 1795780195,
+        "LastCommitDate": "2026-11-27T11:49:55",
         "DaysSinceLastCommit": 0,
         "ActivityStatus": "Active",
         "DirtyStatus": "Dirty",
