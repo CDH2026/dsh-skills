@@ -438,13 +438,17 @@ function Copy-RunLogToReportDir {
 
 function Resolve-GitHealthRuntime {
     $candidates = New-Object System.Collections.Generic.List[object]
-    # runtime 根必须是 skill 根（不是 scripts/）：开发布局下 = 上一级；
-    # 打包布局下 = 上一级的上一级（scripts/ 是包内一级目录）。
+    # runtime 根必须正好是 skill 根：
+    #   打包布局：$PSScriptRoot = <skill>\scripts   → skill 根 = 父级
+    #   开发布局：$PSScriptRoot = <开发根>           → skill 根 = 自身（开发根就是包根）
+    # 只上跳"一级且在 scripts/ 下时才跳"，既不漏跳也不多跳。
     $skillRoot = $null
     try {
-        $parent = Split-Path -Parent $PSScriptRoot
-        if ((Split-Path -Leaf $PSScriptRoot) -eq 'scripts') { $skillRoot = Split-Path -Parent $parent }
-        else { $skillRoot = $parent }
+        if ((Split-Path -Leaf $PSScriptRoot) -eq 'scripts') {
+            $skillRoot = Split-Path -Parent $PSScriptRoot
+        } else {
+            $skillRoot = $PSScriptRoot
+        }
     } catch { $skillRoot = $null }
     if (-not [string]::IsNullOrEmpty($skillRoot)) {
         $candidates.Add([pscustomobject]@{ Dir = (Join-Path $skillRoot 'runtime'); Degraded = $false })
